@@ -1,0 +1,9 @@
+.moulinette/
+__pycache__/
+*.pyc
+.build/
+*.class
+*.cmo
+*.cmi
+*.byte
+*.native

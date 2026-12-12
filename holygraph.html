@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>forty-fac — Holy Graph</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #e6eef2;
+    }
+
+    .hg-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(0, 186, 188, 0.08) 0%, rgba(0, 34, 40, 0.12) 34%, rgba(0, 0, 0, 0.99) 72%),
+        #000000;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas#graphCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#graphCanvas.dragging { cursor: grabbing; }
+    canvas#graphCanvas.pointer { cursor: pointer; }
+
+    /* Top HUD overlay */
+    .hud-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      flex-wrap: wrap;
+      z-index: 4;
+    }
+
+    .hud-brand {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(6, 12, 16, 0.86);
+      border: 1px solid rgba(0, 186, 188, 0.35);
+      border-radius: 11px;
+      padding: 9px 14px;
+      backdrop-filter: blur(10px);
+    }
+    .hud-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.6px solid #00babc;
+      color: #00e5e8;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.04em;
+      box-shadow: 0 0 12px rgba(0, 186, 188, 0.35);
+    }
+    .hud-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #f0f8fa;
+      line-height: 1.15;
+    }
+    .hud-sub {
+      font-size: 11px;
+      color: #7ea3aa;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hud-sub b { color: #00e5e8; font-weight: 700; }
+    .srv-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #67767d;
+      display: inline-block;
+    }
+    .srv-dot.live {
+      background: #00e5a0;
+      box-shadow: 0 0 8px rgba(0, 229, 160, 0.85);
+    }
+
+    .hud-controls {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 16, 20, 0.88);
+      color: #d6e4e8;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .hud-btn:hover {
+      border-color: #00babc;
+      color: #ffffff;
+      background: rgba(0, 186, 188, 0.16);
+    }
+    .hud-btn.primary {
+      border-color: #00e5e8;
+      color: #031315;
+      background: #00babc;
+      font-weight: 700;
+    }
+    .hud-btn.primary:hover {
+      background: #1ce2e4;
+      color: #021012;
+    }
+    .hud-btn.active {
+      border-color: #00e5e8;
+      color: #031315;
+      background: #00babc;
+    }
+
+    /* Bottom-left Legend */
+    .hud-legend {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: rgba(6, 12, 16, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 11px;
+      color: #9cb2b8;
+      backdrop-filter: blur(8px);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .leg-dot.ok { background: #00babc; box-shadow: 0 0 8px rgba(0, 186, 188, 0.8); }
+    .leg-dot.prog { background: #073337; border: 1.5px solid #00d4d6; }
+    .leg-dot.todo { background: #10161c; border: 1.5px solid #e6eef2; }
+    .leg-dot.bonus { background: #10161c; border: 1.5px solid #c69a74; }
+    .leg-dot.ko { background: #d9534f; box-shadow: 0 0 7px rgba(217, 83, 79, 0.7); }
+    .leg-dot.lock { background: #262c31; border: 1.5px solid #59636c; }
+
+    /* Bottom-right Zoom */
+    .hud-zoom {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 4;
+    }
+    .hud-zoom .hud-btn {
+      padding: 6px 11px;
+      font-size: 14px;
+      min-width: 34px;
+      justify-content: center;
+    }
+
+    /* Lightweight Node Preview Card (links to dedicated Project Page) */
+    .inspector {
+      position: absolute;
+      top: 76px;
+      right: 16px;
+      width: min(330px, calc(100% - 32px));
+      background: rgba(8, 14, 19, 0.94);
+      border: 1px solid rgba(0, 186, 188, 0.38);
+      border-radius: 12px;
+      padding: 16px 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      z-index: 5;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .inspector.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+    }
+    .ins-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ins-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #00d4d6;
+    }
+    .ins-close {
+      background: none;
+      border: none;
+      color: #7d969d;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .ins-close:hover { color: #ffffff; }
+    .ins-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f4fafc;
+      margin: 5px 0 8px;
+      line-height: 1.25;
+    }
+    .ins-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .ins-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #c5d6dc;
+    }
+    .ins-pill.ok {
+      background: rgba(0, 186, 188, 0.2);
+      border-color: rgba(0, 186, 188, 0.6);
+      color: #5ef7f9;
+    }
+    .ins-pill.ko {
+      background: rgba(217, 83, 79, 0.22);
+      border-color: rgba(217, 83, 79, 0.6);
+      color: #ff9c98;
+    }
+    .ins-pill.bonus {
+      background: rgba(198, 154, 116, 0.18);
+      border-color: rgba(198, 154, 116, 0.55);
+      color: #ebd0b6;
+    }
+    .ins-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #9bb3ba;
+      margin: 0 0 14px;
+    }
+    .ins-desc code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #9ceef0;
+      background: rgba(0, 186, 188, 0.1);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .ins-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ins-hint {
+      margin-top: 10px;
+      font-size: 10.5px;
+      color: #6f8a92;
+    }
+
+    /* Tooltip on hover */
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(6, 12, 16, 0.95);
+      border: 1px solid rgba(0, 186, 188, 0.45);
+      color: #eef8fa;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.3;
+      white-space: nowrap;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+    }
+    .tooltip.visible { opacity: 1; }
+    .tooltip small { display: block; color: #7eb7bc; font-size: 10.5px; }
+
+    @media (max-width: 720px) {
+      .hud-legend { display: none; }
+      .inspector { top: auto; bottom: 64px; right: 12px; left: 12px; width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hg-stage" id="stage">
+    <canvas id="graphCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="hud-brand">
+        <div class="hud-logo">42</div>
+        <div>
+          <div class="hud-title">FORTY-FAC // HOLY GRAPH</div>
+          <div class="hud-sub">
+            LVL <b id="hudLevel">0.00</b> · <b id="hudXp">0</b> XP · <b id="hudRings">0/7</b> VALIDATED ·
+            <i class="srv-dot" id="srvDot"></i><span id="hudSync">STATIC</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="inspector hidden" id="inspector" aria-live="polite"></aside>
+    <div class="tooltip" id="tooltip"></div>
+
+    <div class="hud-legend">
+      <span class="leg-item"><i class="leg-dot ok"></i>Validated / OK</span>
+      <span class="leg-item"><i class="leg-dot prog"></i>In Progress</span>
+      <span class="leg-item"><i class="leg-dot todo"></i>Available</span>
+      <span class="leg-item"><i class="leg-dot bonus"></i>Bonus (+25)</span>
+      <span class="leg-item"><i class="leg-dot ko"></i>Failed / KO</span>
+      <span class="leg-item"><i class="leg-dot lock"></i>Prereq Rec</span>
+      <span class="leg-item">Click cell to preview · Double-click to open project</span>
+    </div>
+
+    <div class="hud-zoom">
+      <button class="hud-btn" id="btnZoomOut" title="Zoom out">−</button>
+      <button class="hud-btn" id="btnZoomFit" title="Fit graph">◎</button>
+      <button class="hud-btn" id="btnZoomIn" title="Zoom in">+</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. REAL L2-INFO CURRICULUM DATA (7 Modules + 39 Exercises)
+    // =========================================================================
+    const MODULES = [
+      {
+        id: "ring00_java3", short: "Java 3", ring: 0, orbit: 1, angleDeg: -18,
+        name: "Programmation Java 3", lang: "Java 17", xp: 1000, prereqs: [],
+        desc: "POO, généricité & wildcards PECS, records/sealed/Optional, exceptions métier & try-with-resources, Streams & Collectors, conception SOLID.",
+        exercises: [
+          { id: "ex00", short: "POO", title: "Héritage, Classes Abstraites & Interfaces", pts: 20, bonus: false, files: ["ex00/Forme.java", "ex00/Cercle.java"] },
+          { id: "ex01", short: "PECS", title: "Généricité, Bornes & Wildcards PECS", pts: 20, bonus: false, files: ["ex01/Boite.java", "ex01/Entrepot.java"] },
+          { id: "ex02", short: "Sealed", title: "Java Moderne : record, sealed & Optional", pts: 20, bonus: false, files: ["ex02/Expression.java", "ex02/Evaluateur.java"] },
+          { id: "ex03", short: "Except", title: "Exceptions Métier & try-with-resources", pts: 20, bonus: false, files: ["ex03/CompteBancaire.java", "ex03/JournalSession.java"] },
+          { id: "ex04", short: "Streams", title: "Streams, Lambdas & Collectors", pts: 20, bonus: false, files: ["ex04/Etudiant.java", "ex04/AnalyseEtudiants.java"] },
+          { id: "ex05", short: "Robot★", title: "BONUS : Robot de Livraison SOLID", pts: 25, bonus: true, files: ["ex05/RobotLivraison.java"] }
+        ]
+      },
+      {
+        id: "ring01_pf_ocaml", short: "OCaml", ring: 1, orbit: 1, angleDeg: 138,
+        name: "Programmation Fonctionnelle (OCaml)", lang: "OCaml", xp: 1000, prereqs: [],
+        desc: "Curryfication, récursion terminale, listes & filtrage par motifs, fonctions d'ordre supérieur, arbres binaires/ABR, évaluateur et file fonctionnelle.",
+        exercises: [
+          { id: "ex00", short: "TailRec", title: "Fonctions, Curryfication & Récursion Terminale", pts: 20, bonus: false, files: ["ex00/recursivite.ml"] },
+          { id: "ex01", short: "Listes", title: "Listes & Filtrage par Motifs", pts: 20, bonus: false, files: ["ex01/listes.ml"] },
+          { id: "ex02", short: "HOF", title: "Fonctions d'Ordre Supérieur", pts: 20, bonus: false, files: ["ex02/ordre_superieur.ml"] },
+          { id: "ex03", short: "Arbres", title: "Types Algébriques, option & Arbres Binaires", pts: 20, bonus: false, files: ["ex03/arbres.ml"] },
+          { id: "ex04", short: "Eval", title: "Évaluateur d'Expressions & Environnement", pts: 20, bonus: false, files: ["ex04/evaluateur.ml"] },
+          { id: "ex05", short: "File★", title: "BONUS : Modules, Signatures & File Fonctionnelle", pts: 25, bonus: true, files: ["ex05/file.ml"] }
+        ]
+      },
+      {
+        id: "ring02_graphes", short: "Graphes", ring: 2, orbit: 2, angleDeg: -145,
+        name: "Graphes et Relations", lang: "Python 3", xp: 1200, prereqs: [],
+        desc: "Relations binaires (équivalence, ordre, Warshall), représentations & degrés, BFS/DFS, DAG & CFC, Dijkstra, Bellman-Ford, Kruskal, Euler & coloration.",
+        exercises: [
+          { id: "ex00", short: "Relat.", title: "Relations Binaires & Propriétés", pts: 20, bonus: false, files: ["ex00/relations.py"] },
+          { id: "ex01", short: "Degrés", title: "Représentations, Degrés & Graphes Spéciaux", pts: 20, bonus: false, files: ["ex01/representations.py"] },
+          { id: "ex02", short: "BFS/DFS", title: "Parcours BFS, DFS, Connexité & Cycles", pts: 20, bonus: false, files: ["ex02/parcours.py"] },
+          { id: "ex03", short: "DAG/CFC", title: "Tri Topologique & Composantes Fortement Connexes", pts: 20, bonus: false, files: ["ex03/dag_cfc.py"] },
+          { id: "ex04", short: "MST/SP", title: "Plus Courts Chemins & Arbres Couvrants", pts: 20, bonus: false, files: ["ex04/chemins_arbres.py"] },
+          { id: "ex05", short: "Euler★", title: "BONUS : Graphes Eulériens & Coloration", pts: 25, bonus: true, files: ["ex05/euler_coloration.py"] }
+        ]
+      },
+      {
+        id: "ring03_ccc", short: "CCC", ring: 3, orbit: 3, angleDeg: -92,
+        name: "Compression, Correction & Crypto", lang: "Python 3", xp: 1400, prereqs: ["ring02_graphes"],
+        desc: "Entropie & Huffman, Hamming(7,4) & SECDED, corps finis GF(2^8) & CRC, Euclide étendu / mod_pow / CRT, RSA et GHASH dans GF(2^128).",
+        exercises: [
+          { id: "ex00", short: "Huffman", title: "Théorie de l'Information & Codage de Huffman", pts: 20, bonus: false, files: ["ex00/huffman.py"] },
+          { id: "ex01", short: "Hamming", title: "Codes Linéaires, Hamming(7,4) & SECDED", pts: 20, bonus: false, files: ["ex01/hamming.py"] },
+          { id: "ex02", short: "GF2/CRC", title: "Corps Finis GF(2^n) & CRC", pts: 20, bonus: false, files: ["ex02/gf2_crc.py"] },
+          { id: "ex03", short: "ModArith", title: "Arithmétique Modulaire (Euclide, CRT, Euler)", pts: 20, bonus: false, files: ["ex03/arith_mod.py"] },
+          { id: "ex04", short: "RSA", title: "Cryptosystème RSA & Signature", pts: 20, bonus: false, files: ["ex04/rsa_lab.py"] },
+          { id: "ex05", short: "GHASH★", title: "BONUS : GHASH & Authentification GF(2^128)", pts: 25, bonus: true, files: ["ex05/ghash.py"] }
+        ]
+      },
+      {
+        id: "ring04_reseaux", short: "Réseaux", ring: 4, orbit: 3, angleDeg: -38,
+        name: "Réseaux (Couches Basses)", lang: "Python 3", xp: 1200, prereqs: ["ring03_ccc"],
+        desc: "Nyquist/Shannon/latences, NRZ/NRZI/Manchester/4B5B, HDLC/parité 2D/Checksum/CRC, ALOHA & CSMA/CD, Ethernet & IPv4/CIDR/VLSM, Switch CAM.",
+        exercises: [
+          { id: "ex00", short: "Shannon", title: "Couche Physique : Débits, Nyquist & Shannon", pts: 20, bonus: false, files: ["ex00/physique.py"] },
+          { id: "ex01", short: "Manch.", title: "Codage en Ligne (NRZ, NRZI, Manchester, 4B/5B)", pts: 20, bonus: false, files: ["ex01/codage_ligne.py"] },
+          { id: "ex02", short: "HDLC", title: "Couche Liaison : Framing, Parité 2D & CRC", pts: 20, bonus: false, files: ["ex02/liaison.py"] },
+          { id: "ex03", short: "CSMA", title: "Couche MAC : ALOHA & CSMA/CD", pts: 20, bonus: false, files: ["ex03/mac_layer.py"] },
+          { id: "ex04", short: "IPv4", title: "Trames Ethernet & Sous-réseaux IPv4/CIDR", pts: 20, bonus: false, files: ["ex04/ethernet_ip.py"] },
+          { id: "ex05", short: "Switch★", title: "BONUS : Simulateur de Switch Ethernet (CAM)", pts: 25, bonus: true, files: ["ex05/switch_sim.py"] }
+        ]
+      },
+      {
+        id: "ring05_proba", short: "Proba", ring: 5, orbit: 2, angleDeg: 46,
+        name: "Analyse et Probabilités", lang: "Python 3", xp: 1200, prereqs: [],
+        desc: "Dénombrement & Bayes, VA discrètes, lois usuelles (UPEC Geom(p) sur N*), couples de VA, covariance/corrélation/Tchebychev et Monte Carlo.",
+        exercises: [
+          { id: "ex00", short: "Bayes", title: "Dénombrement & Formule de Bayes", pts: 20, bonus: false, files: ["ex00/denombrement_bayes.py"] },
+          { id: "ex01", short: "VA Disc", title: "Variables Aléatoires Discrètes", pts: 20, bonus: false, files: ["ex01/va_discretes.py"] },
+          { id: "ex02", short: "Lois", title: "Lois Usuelles (Binom, Géom, Hyperg, Poisson)", pts: 20, bonus: false, files: ["ex02/lois_usuelles.py"] },
+          { id: "ex03", short: "Couples", title: "Couples de VA Discrètes & Marginales", pts: 20, bonus: false, files: ["ex03/couples_va.py"] },
+          { id: "ex04", short: "Cov/Rho", title: "Covariance, Corrélation & Tchebychev", pts: 20, bonus: false, files: ["ex04/covariance.py"] },
+          { id: "ex05", short: "MonteC★", title: "BONUS : Simulateur Monte Carlo & LGN", pts: 25, bonus: true, files: ["ex05/monte_carlo.py"] }
+        ]
+      },
+      {
+        id: "rush00_anglais", short: "Anglais", ring: 6, orbit: 3, angleDeg: 95,
+        name: "Rush 00 — Anglais Scientifique", lang: "Python 3 / Drills", xp: 600, prereqs: [],
+        desc: "False friends, phrasal verbs, academic connectors, IMRaD scientific abstracts, trend descriptions, and L2 oral pitch validation.",
+        exercises: [
+          { id: "ex00", short: "Vocab", title: "Scientific Vocabulary, False Friends & Connectors", pts: 50, bonus: false, files: ["ex00/vocab_drill.py"] },
+          { id: "ex01", short: "IMRaD", title: "Scientific Abstract & Trend Analyzer", pts: 50, bonus: false, files: ["ex01/abstract_builder.py"] },
+          { id: "ex02", short: "Pitch★", title: "BONUS : Oral Presentation Pitch Validator", pts: 25, bonus: true, files: ["ex02/oral_pitch.py"] }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. HOLY GRAPH GEOMETRY
+    // =========================================================================
+    const ORBIT_RADII = [62, 108, 152, 194, 232];
+    const OUTER_RING = ORBIT_RADII[ORBIT_RADII.length - 1];
+
+    const SECTOR_ANGLES = {
+      ring03_ccc:      -92,
+      ring04_reseaux:  -38,
+      ring00_java3:     12,
+      ring05_proba:     60,
+      rush00_anglais:  106,
+      ring01_pf_ocaml: 156,
+      ring02_graphes: -148
+    };
+
+    const nodes = [];
+    const nodeMap = new Map();
+    const edges = [];
+
+    function addNode(cfg) {
+      const n = Object.assign({
+        x: 0, y: 0, vx: 0, vy: 0,
+        tx: 0, ty: 0,
+        radius: 16,
+        shape: "circle",
+        mass: 1,
+        state: "available",
+        scoreText: ""
+      }, cfg);
+      nodes.push(n);
+      nodeMap.set(n.id, n);
+      return n;
+    }
+
+    addNode({
+      id: "core_l2",
+      kind: "core",
+      label: "42-FAC",
+      fullTitle: "forty-fac Common Core",
+      desc: "Centre du Holy Graph forty-fac (L2 Informatique). 7 Rings, 39 exercices, 7 600 XP totaux. Cliquez sur un Ring ou un exercice pour ouvrir sa page projet.",
+      tx: 0, ty: 0,
+      radius: 22,
+      shape: "circle",
+      mass: 4.0,
+      state: "core"
+    });
+
+    MODULES.forEach((mod) => {
+      const rad = (mod.angleDeg * Math.PI) / 180;
+      const orbitR = ORBIT_RADII[mod.orbit - 1] || 110;
+      const hx = Math.cos(rad) * orbitR;
+      const hy = Math.sin(rad) * orbitR;
+
+      addNode({
+        id: mod.id,
+        kind: "module",
+        module: mod,
+        label: mod.short,
+        fullTitle: `Ring 0${mod.ring} · ${mod.name}`,
+        desc: mod.desc,
+        tx: hx, ty: hy,
+        radius: mod.id === "ring03_ccc" ? 21 : 19,
+        shape: mod.id === "rush00_anglais" || mod.id === "ring04_reseaux" ? "pill" : "circle",
+        mass: 1.8
+      });
+
+      if (mod.prereqs.length === 0) {
+        edges.push({ from: "core_l2", to: mod.id, kind: "core" });
+      } else {
+        mod.prereqs.forEach(pre => edges.push({ from: pre, to: mod.id, kind: "prereq" }));
+      }
+
+      const secRad = (SECTOR_ANGLES[mod.id] * Math.PI) / 180;
+      const gateId = `gate_${mod.id}`;
+      const gx = Math.cos(secRad) * OUTER_RING;
+      const gy = Math.sin(secRad) * OUTER_RING;
+
+      addNode({
+        id: gateId,
+        kind: "gate",
+        module: mod,
+        label: `R0${mod.ring}·${mod.short}`,
+        fullTitle: `Portail Ring 0${mod.ring} — ${mod.name}`,
+        desc: `Branche d'exercices pour ${mod.name} (${mod.exercises.length} exercices, ${mod.xp} XP).`,
+        tx: gx, ty: gy,
+        radius: 11.5,
+        shape: "pill",
+        mass: 1.2
+      });
+
+      edges.push({ from: mod.id, to: gateId, kind: "spoke" });
+
+      const exs = mod.exercises;
+      const tangentX = -Math.sin(secRad);
+      const tangentY = Math.cos(secRad);
+      const radialX = Math.cos(secRad);
+      const radialY = Math.sin(secRad);
+
+      const layout = exs.length === 6 ? [
+        { rOff: 56,  tOff:   0, parent: gateId },
+        { rOff: 98,  tOff: -28, parent: `${mod.id}:ex00` },
+        { rOff: 98,  tOff:  28, parent: `${mod.id}:ex00` },
+        { rOff: 142, tOff: -35, parent: `${mod.id}:ex01` },
+        { rOff: 142, tOff:  35, parent: `${mod.id}:ex02` },
+        { rOff: 182, tOff:   0, parent: `${mod.id}:ex03`, parent2: `${mod.id}:ex04` }
+      ] : [
+        { rOff: 56,  tOff: -26, parent: gateId },
+        { rOff: 56,  tOff:  26, parent: gateId },
+        { rOff: 106, tOff:   0, parent: `${mod.id}:ex00`, parent2: `${mod.id}:ex01` }
+      ];
+
+      exs.forEach((ex, i) => {
+        const slot = layout[i];
+        const exNodeId = `${mod.id}:${ex.id}`;
+        addNode({
+          id: exNodeId,
+          kind: "exercise",
+          module: mod,
+          exercise: ex,
+          label: ex.short,
+          fullTitle: `${mod.short} / ${ex.id} — ${ex.title}`,
+          desc: `${ex.bonus ? "Exercice BONUS (+25 pts)" : `Exercice obligatoire (${ex.pts} pts)`} · Fichiers : ${ex.files.join(", ")}`,
+          tx: gx + radialX * slot.rOff + tangentX * slot.tOff,
+          ty: gy + radialY * slot.rOff + tangentY * slot.tOff,
+          radius: ex.bonus ? 18 : 16.5,
+          shape: "circle",
+          mass: 0.9
+        });
+        edges.push({ from: slot.parent, to: exNodeId, kind: "exercise" });
+        if (slot.parent2) edges.push({ from: slot.parent2, to: exNodeId, kind: "exercise" });
+      });
+    });
+
+    // =========================================================================
+    // 3. STATE & SERVER SYNC
+    // =========================================================================
+    let realState = { exercises: {}, xp: 0 };
+    let moduleSummaries = {};
+    const canFetchLocal = location.protocol.startsWith("http") && location.hostname !== "t3-page.localhost";
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function levelForXP(xp) {
+      let rem = Math.max(0, Number(xp || 0));
+      let lvl = 0;
+      while (lvl < 100) {
+        const need = 1000 + lvl * 500;
+        if (rem < need) return lvl + rem / need;
+        rem -= need;
+        lvl++;
+      }
+      return lvl;
+    }
+
+    function applyState(state) {
+      const exRoot = state.exercises || {};
+      moduleSummaries = {};
+      let validatedCount = 0;
+
+      MODULES.forEach(mod => {
+        const bucket = exRoot[mod.id] || {};
+        let mand = 0, mandMax = 0, bonus = 0, bonusMax = 0;
+        let hasFail = false, hasToolchain = false;
+        mod.exercises.forEach(ex => {
+          const rec = bucket[ex.id] || {};
+          const sc = Number(rec.score || 0);
+          if (ex.bonus) { bonusMax += ex.pts; bonus += Math.min(ex.pts, sc); }
+          else { mandMax += ex.pts; mand += Math.min(ex.pts, sc); }
+          if (["KO", "COMPILE_ERROR", "FORBIDDEN", "TIMEOUT", "CRASH", "NORM_ERROR"].includes(rec.status)) {
+            hasFail = true;
+          }
+          if (rec.status === "MISSING_TOOLCHAIN") hasToolchain = true;
+        });
+        const pct = mandMax ? Math.floor((mand * 100) / mandMax) : 0;
+        const validated = pct >= 80;
+        const bonusEarned = mand === mandMax ? bonus : 0;
+        const total = mand + bonusEarned;
+        const outstanding = validated && bonusMax > 0 && bonusEarned >= bonusMax;
+        if (validated) validatedCount++;
+        moduleSummaries[mod.id] = { mand, mandMax, pct, validated, bonusEarned, total, outstanding, hasFail, hasToolchain };
+      });
+
+      MODULES.forEach(mod => {
+        const sum = moduleSummaries[mod.id];
+        const prereqUnmet = mod.prereqs.some(p => !moduleSummaries[p]?.validated);
+        const hub = nodeMap.get(mod.id);
+        const gate = nodeMap.get(`gate_${mod.id}`);
+
+        if (sum.outstanding || sum.validated) {
+          hub.state = "ok"; gate.state = "ok";
+        } else if (sum.hasFail) {
+          hub.state = "ko"; gate.state = "ko";
+        } else if (sum.mand > 0) {
+          hub.state = "in_progress"; gate.state = "in_progress";
+        } else if (sum.hasToolchain) {
+          hub.state = "missing_toolchain"; gate.state = "missing_toolchain";
+        } else if (prereqUnmet) {
+          hub.state = "locked"; gate.state = "locked";
+        } else {
+          hub.state = "available"; gate.state = "available";
+        }
+        hub.scoreText = sum.outstanding ? "125%" : sum.total > 0 ? `${sum.total}%` : `0% · ${mod.xp} XP`;
+
+        const bucket = exRoot[mod.id] || {};
+        mod.exercises.forEach(ex => {
+          const exNode = nodeMap.get(`${mod.id}:${ex.id}`);
+          const rec = bucket[ex.id] || {};
+          const st = rec.status || "";
+          if (st === "OK" || Number(rec.score || 0) >= ex.pts) {
+            exNode.state = "ok";
+          } else if (["KO", "COMPILE_ERROR", "FORBIDDEN", "TIMEOUT", "CRASH", "NORM_ERROR"].includes(st)) {
+            exNode.state = "ko";
+          } else if (st === "MISSING_TOOLCHAIN") {
+            exNode.state = "missing_toolchain";
+          } else if (ex.bonus) {
+            exNode.state = "bonus";
+          } else if (prereqUnmet) {
+            exNode.state = "locked";
+          } else {
+            exNode.state = "available";
+          }
+          exNode.rawStatus = st || "NOT_STARTED";
+          exNode.score = Number(rec.score || 0);
+        });
+      });
+
+      const xp = Number(state.xp || 0);
+      document.getElementById("hudLevel").textContent = levelForXP(xp).toFixed(2);
+      document.getElementById("hudXp").textContent = new Intl.NumberFormat("en-US").format(xp);
+      document.getElementById("hudRings").textContent = `${validatedCount}/${MODULES.length}`;
+
+      if (selectedNode) renderInspector(selectedNode);
+    }
+
+    async function connectServer() {
+      const dot = document.getElementById("srvDot");
+      const label = document.getElementById("hudSync");
+      if (!canFetchLocal) {
+        dot.classList.remove("live");
+        label.textContent = "STATIC";
+        return;
+      }
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (!res.ok) throw new Error("No API");
+        const health = await res.json();
+        if (health && health.ok) {
+          dot.classList.add("live");
+          label.textContent = "SERVER LIVE";
+          const stRes = await fetch("/api/state", { cache: "no-store" });
+          if (stRes.ok) {
+            realState = await stRes.json();
+            applyState(realState);
+          }
+          return;
+        }
+      } catch (_) {}
+      dot.classList.remove("live");
+      label.textContent = "STATIC";
+    }
+
+    // =========================================================================
+    // 4. 2D SPRING-MASS + REPULSION PHYSICS ENGINE
+    // =========================================================================
+    let simTime = 0;
+    let physicsActive = true;
+
+    function launchPhysicsFromCenter() {
+      simTime = 0;
+      physicsActive = true;
+      nodes.forEach((n, idx) => {
+        if (n.kind === "core") {
+          n.x = 0; n.y = 0; n.vx = 0; n.vy = 0;
+          return;
+        }
+        const baseAngle = Math.atan2(n.ty, n.tx);
+        const swirl = (n.kind === "exercise" ? 0.55 : 0.35) * (idx % 2 === 0 ? 1 : -1);
+        const startR = n.kind === "module" ? 14 : n.kind === "gate" ? 24 : 32 + (idx % 5) * 5;
+        n.x = Math.cos(baseAngle + swirl) * startR;
+        n.y = Math.sin(baseAngle + swirl) * startR;
+        const dist = Math.hypot(n.tx, n.ty);
+        const burst = 140 + dist * 1.15;
+        n.vx = Math.cos(baseAngle + swirl * 0.4) * burst;
+        n.vy = Math.sin(baseAngle + swirl * 0.4) * burst;
+      });
+    }
+
+    function stepPhysics(dt) {
+      simTime += dt;
+      let totalKinetic = 0;
+      const kTarget = 18.0;
+      const damping = 0.84;
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n === draggedNode) { n.vx = 0; n.vy = 0; continue; }
+        n.vx += (((n.tx - n.x) * kTarget) / n.mass) * dt;
+        n.vy += (((n.ty - n.y) * kTarget) / n.mass) * dt;
+      }
+
+      const kEdge = 4.2;
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const a = nodeMap.get(e.from);
+        const b = nodeMap.get(e.to);
+        if (!a || !b) continue;
+        const restLen = Math.hypot(b.tx - a.tx, b.ty - a.ty);
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        const diff = dist - restLen;
+        const fx = (dx / dist) * diff * kEdge;
+        const fy = (dy / dist) * diff * kEdge;
+        if (a !== draggedNode && a.kind !== "core") { a.vx += (fx / a.mass) * dt; a.vy += (fy / a.mass) * dt; }
+        if (b !== draggedNode && b.kind !== "core") { b.vx -= (fx / b.mass) * dt; b.vy -= (fy / b.mass) * dt; }
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const minDist = a.radius + b.radius + 7;
+          const distSq = dx * dx + dy * dy;
+          if (distSq > 0.0001 && distSq < minDist * minDist) {
+            const dist = Math.sqrt(distSq);
+            const rep = (minDist - dist) * 32.0;
+            const nx = dx / dist, ny = dy / dist;
+            if (a !== draggedNode && a.kind !== "core") { a.vx -= (nx * rep / a.mass) * dt; a.vy -= (ny * rep / a.mass) * dt; }
+            if (b !== draggedNode && b.kind !== "core") { b.vx += (nx * rep / b.mass) * dt; b.vy += (ny * rep / b.mass) * dt; }
+          }
+        }
+      }
+
+      const dampPow = Math.pow(damping, dt * 60);
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n === draggedNode) continue;
+        n.vx *= dampPow;
+        n.vy *= dampPow;
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+        totalKinetic += n.vx * n.vx + n.vy * n.vy + Math.hypot(n.tx - n.x, n.ty - n.y) * 0.2;
+      }
+
+      if (totalKinetic < 0.04 && !draggedNode && simTime > 1.5) {
+        physicsActive = false;
+      }
+    }
+
+    // =========================================================================
+    // 5. CANVAS RENDERER (Strict Validated vs Available Color Separation!)
+    // =========================================================================
+    const stage = document.getElementById("stage");
+    const canvas = document.getElementById("graphCanvas");
+    const ctx = canvas.getContext("2d");
+    const tooltipEl = document.getElementById("tooltip");
+    const inspectorEl = document.getElementById("inspector");
+
+    let view = { x: 0, y: 0, scale: 0.85 };
+    let width = window.innerWidth, height = window.innerHeight, dpr = 1;
+    let hoveredNode = null;
+    let selectedNode = null;
+    let draggedNode = null;
+    let isPanning = false;
+    let panStart = { x: 0, y: 0, vx: 0, vy: 0 };
+    let pointerDownPos = { x: 0, y: 0 };
+
+    function fitView() {
+      const fitScale = Math.min((width - 48) / 920, (height - 110) / 900);
+      view.scale = Math.max(0.42, Math.min(1.35, fitScale));
+      view.x = width / 2;
+      view.y = height / 2 + 8;
+    }
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      width = Math.max(240, rect.width);
+      height = Math.max(240, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      fitView();
+    }
+
+    function screenToWorld(sx, sy) {
+      return { x: (sx - view.x) / view.scale, y: (sy - view.y) / view.scale };
+    }
+
+    function hitTest(wx, wy) {
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        const hitR = n.shape === "pill" ? Math.max(n.radius * 1.6, n.label.length * 3.1) : n.radius + 4;
+        if (Math.hypot(wx - n.x, wy - n.y) <= hitR) return n;
+      }
+      return null;
+    }
+
+    function isNodeInFocusBranch(n) {
+      const focus = hoveredNode || selectedNode;
+      if (!focus || focus.kind === "core" || n.kind === "core") return true;
+      const focusMod = focus.module?.id;
+      if (!focusMod) return n === focus;
+      return n.module?.id === focusMod || focus.module?.prereqs?.includes(n.id) || n.module?.prereqs?.includes(focusMod);
+    }
+
+    function nodeStyle(n) {
+      // Center hub: distinct dark core with luminous white/cyan halo (not confused with a validated project!)
+      if (n.kind === "core") {
+        return { fill: "#071a1d", stroke: "#00e5e8", strokeW: 2.4, text: "#e6feff", glow: "rgba(0, 229, 232, 0.5)" };
+      }
+      // ONLY validated (>= 80%) or OK exercises glow solid 42-cyan!
+      if (n.state === "ok") {
+        return { fill: "#00babc", stroke: "#7ffafd", strokeW: 2.0, text: "#021719", glow: "rgba(0, 186, 188, 0.55)" };
+      }
+      if (n.state === "ko") {
+        return { fill: "#d9534f", stroke: "#ffaba6", strokeW: 2.0, text: "#ffffff", glow: "rgba(217, 83, 79, 0.52)" };
+      }
+      if (n.state === "in_progress") {
+        return { fill: "#073337", stroke: "#00d4d6", strokeW: 2.0, text: "#c9feff", glow: "rgba(0, 212, 214, 0.35)" };
+      }
+      if (n.state === "bonus") {
+        return { fill: "#10161c", stroke: "#c69a74", strokeW: 2.0, text: "#f2dcc6", glow: "rgba(198, 154, 116, 0.22)" };
+      }
+      if (n.state === "missing_toolchain") {
+        return { fill: "#121a1e", stroke: "#5b828b", strokeW: 1.8, text: "#9bc2ca", glow: null };
+      }
+      if (n.state === "locked") {
+        return { fill: "#1a2026", stroke: "#5c6670", strokeW: 1.6, text: "#97a3ae", glow: null };
+      }
+      // Available (0%, not yet validated): dark charcoal fill + crisp white ring!
+      return { fill: "#10161c", stroke: "#eaf2f7", strokeW: 2.0, text: "#eef6fa", glow: null };
+    }
+
+    function drawRoundedPill(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x - w / 2 + r, y - h / 2);
+      ctx.lineTo(x + w / 2 - r, y - h / 2);
+      ctx.quadraticCurveTo(x + w / 2, y - h / 2, x + w / 2, y - h / 2 + r);
+      ctx.lineTo(x + w / 2, y + h / 2 - r);
+      ctx.quadraticCurveTo(x + w / 2, y + h / 2, x + w / 2 - r, y + h / 2);
+      ctx.lineTo(x - w / 2 + r, y + h / 2);
+      ctx.quadraticCurveTo(x - w / 2, y + h / 2, x - w / 2, y + h / 2 - r);
+      ctx.lineTo(x - w / 2, y - h / 2 + r);
+      ctx.quadraticCurveTo(x - w / 2, y - h / 2, x - w / 2 + r, y - h / 2);
+      ctx.closePath();
+    }
+
+    function draw() {
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.translate(view.x, view.y);
+      ctx.scale(view.scale, view.scale);
+
+      ORBIT_RADII.forEach((r, idx) => {
+        const isOuter = idx === ORBIT_RADII.length - 1;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        if (isOuter) {
+          ctx.strokeStyle = "#00babc";
+          ctx.lineWidth = 2.6;
+          ctx.shadowColor = "rgba(0, 186, 188, 0.7)";
+          ctx.shadowBlur = 14;
+        } else {
+          ctx.strokeStyle = idx === 2 ? "rgba(0, 186, 188, 0.5)" : "rgba(0, 186, 188, 0.22)";
+          ctx.lineWidth = idx === 2 ? 1.8 : 1.15;
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      const innerGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, OUTER_RING);
+      innerGrad.addColorStop(0, "rgba(0, 186, 188, 0.07)");
+      innerGrad.addColorStop(0.7, "rgba(0, 90, 96, 0.03)");
+      innerGrad.addColorStop(1, "rgba(0, 186, 188, 0.015)");
+      ctx.fillStyle = innerGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, OUTER_RING, 0, Math.PI * 2);
+      ctx.fill();
+
+      edges.forEach(e => {
+        const a = nodeMap.get(e.from);
+        const b = nodeMap.get(e.to);
+        if (!a || !b) return;
+        const focused = isNodeInFocusBranch(a) && isNodeInFocusBranch(b);
+        const lit = a.state === "ok" && b.state === "ok";
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        if (e.kind === "prereq") {
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = lit ? "#00e5e8" : "rgba(0, 186, 188, 0.55)";
+          ctx.lineWidth = lit ? 2.2 : 1.5;
+        } else if (e.kind === "exercise") {
+          ctx.strokeStyle = lit ? "#00d4d6" : "rgba(218, 230, 238, 0.48)";
+          ctx.lineWidth = lit ? 2.0 : 1.3;
+        } else if (e.kind === "spoke") {
+          ctx.strokeStyle = lit ? "#00d4d6" : "rgba(0, 186, 188, 0.32)";
+          ctx.lineWidth = 1.4;
+        } else {
+          ctx.strokeStyle = lit ? "#00c8ca" : "rgba(0, 186, 188, 0.2)";
+          ctx.lineWidth = 1.2;
+        }
+        ctx.globalAlpha = focused ? 1 : 0.2;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      nodes.forEach(n => {
+        const st = nodeStyle(n);
+        const isHover = n === hoveredNode;
+        const isSel = n === selectedNode;
+        const focused = isNodeInFocusBranch(n);
+        const r = n.radius * (isHover || isSel ? 1.12 : 1.0);
+
+        ctx.save();
+        ctx.globalAlpha = focused ? 1 : 0.26;
+        if (st.glow || isHover || isSel) {
+          ctx.shadowColor = isHover || isSel ? "rgba(0, 235, 238, 0.85)" : st.glow;
+          ctx.shadowBlur = isHover || isSel ? 18 : 11;
+        }
+        ctx.fillStyle = st.fill;
+        ctx.strokeStyle = isSel ? "#ffffff" : st.stroke;
+        ctx.lineWidth = isSel ? st.strokeW + 1.1 : st.strokeW;
+
+        if (n.shape === "pill") {
+          const pw = Math.max(r * 3.2, n.label.length * 5.8 + 14);
+          const ph = r * 1.65;
+          drawRoundedPill(n.x, n.y, pw, ph, ph / 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 5-dot halo ONLY on actually validated modules
+        if (n.kind === "module" && n.state === "ok") {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#8cfcff";
+          for (let k = 0; k < 5; k++) {
+            const a = (k * Math.PI * 2) / 5 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.arc(n.x + Math.cos(a) * (r + 5.5), n.y + Math.sin(a) * (r + 5.5), 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = st.text;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const fontSize = n.kind === "core" ? 9.5 : n.kind === "module" ? 9.5 : n.kind === "gate" ? 8.2 : (n.label.length >= 7 ? 7.0 : 7.6);
+        ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+        ctx.fillText(n.label, n.x, n.y + 0.5);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 6. NODE PREVIEW CARD -> ROUTES TO DEDICATED PROJECT PAGE
+    // =========================================================================
+    function projectUrlFor(n) {
+      if (!n || !n.module) return null;
+      const base = `/project/${encodeURIComponent(n.module.id)}`;
+      return n.kind === "exercise" ? `${base}?ex=${encodeURIComponent(n.exercise.id)}` : base;
+    }
+
+    function renderInspector(n) {
+      if (!n) {
+        inspectorEl.classList.add("hidden");
+        return;
+      }
+      inspectorEl.classList.remove("hidden");
+
+      if (n.kind === "core") {
+        const xp = Number(realState.xp || 0);
+        inspectorEl.innerHTML = `
+          <div class="ins-head">
+            <span class="ins-tag">FORTY-FAC COMMON CORE</span>
+            <button class="ins-close" id="insClose">×</button>
+          </div>
+          <div class="ins-title">L2 Informatique — Holy Graph</div>
+          <div class="ins-meta">
+            <span class="ins-pill ok">Level ${levelForXP(xp).toFixed(2)}</span>
+            <span class="ins-pill">7 Rings · 39 Exercises</span>
+          </div>
+          <p class="ins-desc">${esc(n.desc)}</p>
+          <div class="ins-actions">
+            <a class="hud-btn primary" href="/project/ring00_java3">Start Ring 00 (Java 3) →</a>
+          </div>
+        `;
+      } else if (n.kind === "module" || n.kind === "gate") {
+        const m = n.module;
+        const sum = moduleSummaries[m.id] || { total: 0, pct: 0, validated: false, outstanding: false, hasFail: false };
+        const badgeClass = sum.validated ? "ok" : sum.hasFail ? "ko" : "";
+        const badgeText = sum.outstanding ? "OUTSTANDING 125%" : sum.validated ? `VALIDATED ${sum.total}%` : `${sum.pct}/100`;
+        const url = projectUrlFor(n);
+        inspectorEl.innerHTML = `
+          <div class="ins-head">
+            <span class="ins-tag">${m.ring === 6 ? "RUSH 00" : "RING 0" + m.ring} · ${esc(m.lang)}</span>
+            <button class="ins-close" id="insClose">×</button>
+          </div>
+          <div class="ins-title">${esc(m.name)}</div>
+          <div class="ins-meta">
+            <span class="ins-pill ${badgeClass}">${badgeText}</span>
+            <span class="ins-pill">${m.xp} XP</span>
+            <span class="ins-pill">${m.exercises.length} exercises</span>
+          </div>
+          <p class="ins-desc">${esc(m.desc)}</p>
+          <div class="ins-actions">
+            <a class="hud-btn primary" href="${url}">Open Project Page →</a>
+          </div>
+          <div class="ins-hint">Read the 42 PDF subject, get hints &amp; run Moulinette evaluation on the project page.</div>
+        `;
+      } else if (n.kind === "exercise") {
+        const m = n.module;
+        const ex = n.exercise;
+        const pillCls = n.state === "ok" ? "ok" : n.state === "ko" ? "ko" : ex.bonus ? "bonus" : "";
+        const statusLabel = n.state === "ok" ? `OK (${ex.pts}/${ex.pts})` : n.rawStatus || "NOT_STARTED";
+        const url = projectUrlFor(n);
+        inspectorEl.innerHTML = `
+          <div class="ins-head">
+            <span class="ins-tag">${esc(m.short)} · ${esc(ex.id.toUpperCase())}</span>
+            <button class="ins-close" id="insClose">×</button>
+          </div>
+          <div class="ins-title">${esc(ex.title)}</div>
+          <div class="ins-meta">
+            <span class="ins-pill ${pillCls}">${esc(statusLabel)}</span>
+            <span class="ins-pill">${ex.bonus ? `+${ex.pts} Bonus` : `${ex.pts} pts`}</span>
+          </div>
+          <p class="ins-desc">Turn-in: ${ex.files.map(f => `<code>${esc(m.id + "/" + f)}</code>`).join(" ")}</p>
+          <div class="ins-actions">
+            <a class="hud-btn primary" href="${url}">Open in Project Page →</a>
+          </div>
+          <div class="ins-hint">Tip: double-click any cell on the graph to jump straight to its project page.</div>
+        `;
+      }
+
+      const closeBtn = document.getElementById("insClose");
+      if (closeBtn) closeBtn.onclick = () => { selectedNode = null; renderInspector(null); };
+    }
+
+    function pointerPos(ev) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+    }
+
+    canvas.addEventListener("pointerdown", ev => {
+      canvas.setPointerCapture(ev.pointerId);
+      const p = pointerPos(ev);
+      pointerDownPos = p;
+      const w = screenToWorld(p.x, p.y);
+      const hit = hitTest(w.x, w.y);
+      if (hit) {
+        draggedNode = hit;
+        physicsActive = true;
+        canvas.classList.add("dragging");
+      } else {
+        isPanning = true;
+        panStart = { x: p.x, y: p.y, vx: view.x, vy: view.y };
+        canvas.classList.add("dragging");
+      }
+    });
+
+    canvas.addEventListener("pointermove", ev => {
+      const p = pointerPos(ev);
+      const w = screenToWorld(p.x, p.y);
+
+      if (draggedNode) {
+        draggedNode.x = w.x;
+        draggedNode.y = w.y;
+        draggedNode.vx = 0;
+        draggedNode.vy = 0;
+        physicsActive = true;
+        tooltipEl.classList.remove("visible");
+        return;
+      }
+
+      if (isPanning) {
+        view.x = panStart.vx + (p.x - panStart.x);
+        view.y = panStart.vy + (p.y - panStart.y);
+        tooltipEl.classList.remove("visible");
+        return;
+      }
+
+      const hit = hitTest(w.x, w.y);
+      if (hit !== hoveredNode) {
+        hoveredNode = hit;
+        if (hit && hit.kind !== "core") {
+          hit.vx += (Math.random() - 0.5) * 28;
+          hit.vy += (Math.random() - 0.5) * 28;
+          physicsActive = true;
+        }
+      }
+
+      canvas.classList.toggle("pointer", Boolean(hit));
+      if (hit) {
+        tooltipEl.innerHTML = `${esc(hit.fullTitle)}<small>${hit.kind === "exercise" ? `${hit.exercise.pts} pts · ${hit.rawStatus}` : hit.scoreText || hit.kind.toUpperCase()}</small>`;
+        tooltipEl.style.left = Math.min(width - 210, p.x + 14) + "px";
+        tooltipEl.style.top = Math.max(60, p.y - 38) + "px";
+        tooltipEl.classList.add("visible");
+      } else {
+        tooltipEl.classList.remove("visible");
+      }
+    });
+
+    canvas.addEventListener("pointerup", ev => {
+      const p = pointerPos(ev);
+      const moved = Math.hypot(p.x - pointerDownPos.x, p.y - pointerDownPos.y);
+      if (draggedNode) {
+        if (moved < 6) {
+          selectedNode = draggedNode;
+          renderInspector(selectedNode);
+        }
+        draggedNode = null;
+        physicsActive = true;
+      } else if (isPanning && moved < 5) {
+        selectedNode = null;
+        renderInspector(null);
+      }
+      isPanning = false;
+      canvas.classList.remove("dragging");
+    });
+
+    canvas.addEventListener("dblclick", ev => {
+      const p = pointerPos(ev);
+      const w = screenToWorld(p.x, p.y);
+      const hit = hitTest(w.x, w.y);
+      const url = projectUrlFor(hit);
+      if (url) window.location.href = url;
+    });
+
+    canvas.addEventListener("wheel", ev => {
+      ev.preventDefault();
+      const p = pointerPos(ev);
+      const factor = ev.deltaY < 0 ? 1.12 : 0.89;
+      const nextScale = Math.max(0.38, Math.min(2.4, view.scale * factor));
+      const ratio = nextScale / view.scale;
+      view.x = p.x - (p.x - view.x) * ratio;
+      view.y = p.y - (p.y - view.y) * ratio;
+      view.scale = nextScale;
+    }, { passive: false });
+
+    // Zoom buttons
+    document.getElementById("btnZoomIn").onclick = () => { view.scale = Math.min(2.4, view.scale * 1.18); };
+    document.getElementById("btnZoomOut").onclick = () => { view.scale = Math.max(0.38, view.scale / 1.18); };
+    document.getElementById("btnZoomFit").onclick = () => fitView();
+
+    // =========================================================================
+    // 7. ANIMATION LOOP
+    // =========================================================================
+    let lastTs = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.032, Math.max(0.004, (now - lastTs) / 1000));
+      lastTs = now;
+      if (physicsActive) stepPhysics(dt);
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    applyState(realState);
+    launchPhysicsFromCenter();
+    connectServer();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

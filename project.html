@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>forty-fac — Project</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05080b;
+      --surface: #0b1116;
+      --surface2: #111920;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-cyan: rgba(0, 186, 188, 0.36);
+      --text: #e8f1f4;
+      --muted: #88a2ab;
+      --cyan: #00babc;
+      --cyan-bright: #4ef2f4;
+      --green: #00e5a0;
+      --red: #e05a54;
+      --bronze: #c69a74;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse at 80% -10%, rgba(0, 186, 188, 0.12), transparent 46%),
+        radial-gradient(ellipse at 10% 10%, rgba(0, 110, 120, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Top Intra Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(6, 11, 15, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 13px;
+    }
+    .back-link:hover { color: var(--cyan-bright); }
+    .logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.6px solid var(--cyan);
+      color: var(--cyan-bright);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(0, 186, 188, 0.3);
+    }
+    .crumb {
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .crumb a {
+      color: #a9c6ce;
+      text-decoration: none;
+    }
+    .crumb a:hover { color: var(--cyan-bright); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ring-select {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .ring-select:focus { outline: 1px solid var(--cyan); border-color: var(--cyan); }
+    .xp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .xp-chip b { color: var(--cyan-bright); }
+    .srv-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #67767d;
+      display: inline-block;
+    }
+    .srv-dot.live { background: var(--green); box-shadow: 0 0 8px rgba(0, 229, 160, 0.8); }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Project Hero Card */
+    .hero {
+      background: linear-gradient(155deg, rgba(14, 24, 31, 0.94), rgba(9, 14, 19, 0.96));
+      border: 1px solid var(--border-cyan);
+      border-radius: 14px;
+      padding: 26px 28px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan-bright);
+    }
+    .hero h1 {
+      margin: 6px 0 8px;
+      font-size: clamp(24px, 3.2vw, 34px);
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: #f4fafc;
+    }
+    .hero-desc {
+      margin: 0 0 14px;
+      color: #a9c0c8;
+      max-width: 700px;
+      font-size: 14px;
+    }
+    .hero-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meta-pill {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #c2d6dc;
+    }
+    .meta-pill code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #82f3f5;
+      font-size: 11px;
+    }
+
+    /* Score Dial */
+    .score-card {
+      min-width: 170px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: rgba(4, 9, 13, 0.78);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .score-card.validated {
+      border-color: rgba(0, 186, 188, 0.65);
+      box-shadow: 0 0 24px rgba(0, 186, 188, 0.18);
+    }
+    .score-card.failed {
+      border-color: rgba(224, 90, 84, 0.6);
+    }
+    .score-big {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #f0f8fa;
+      line-height: 1.05;
+    }
+    .score-card.validated .score-big { color: var(--cyan-bright); }
+    .score-card.failed .score-big { color: #ff9c97; }
+    .score-label {
+      margin-top: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .score-card.validated .score-label { color: var(--green); }
+
+    /* Hero Action Bar (Dedicated Subject PDF + Evaluate Project + Norminette) */
+    .action-bar {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--surface2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: rgba(0, 186, 188, 0.14);
+      color: #ffffff;
+    }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    .btn.primary {
+      background: var(--cyan);
+      border-color: var(--cyan-bright);
+      color: #021416;
+      font-weight: 700;
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: #1ce4e6;
+      color: #021012;
+    }
+    .btn.pdf {
+      background: rgba(0, 186, 188, 0.14);
+      border-color: rgba(0, 186, 188, 0.55);
+      color: #84f6f8;
+    }
+    .btn.pdf:hover {
+      background: rgba(0, 186, 188, 0.26);
+      color: #ffffff;
+    }
+    .btn.sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    /* Inline PDF Viewer Drawer */
+    .pdf-drawer {
+      margin-top: 20px;
+      border: 1px solid var(--border-cyan);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0a0f14;
+      display: none;
+    }
+    .pdf-drawer.open { display: block; }
+    .pdf-drawer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(0, 186, 188, 0.08);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .pdf-frame {
+      width: 100%;
+      height: 760px;
+      border: none;
+      background: #1a2026;
+      display: block;
+    }
+
+    /* Two-column Workspace below Hero */
+    .workspace-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .workspace-grid > * {
+      min-width: 0;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    /* Exercise Cards */
+    .ex-list {
+      display: grid;
+      gap: 12px;
+    }
+    .ex-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scroll-margin-top: 84px;
+      padding: 16px 18px;
+      min-width: 0;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .ex-card.focused {
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 0 1px rgba(0, 229, 232, 0.35), 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .ex-card.ok { border-color: rgba(0, 186, 188, 0.55); }
+    .ex-card.ko { border-color: rgba(224, 90, 84, 0.55); }
+    .ex-card.bonus { border-left: 3px solid var(--bronze); }
+
+    .ex-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ex-id-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ex-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan-bright);
+      background: rgba(0, 186, 188, 0.12);
+      border: 1px solid rgba(0, 186, 188, 0.35);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .ex-code.bonus {
+      color: #f0d0b4;
+      background: rgba(198, 154, 116, 0.15);
+      border-color: rgba(198, 154, 116, 0.45);
+    }
+    .ex-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f2f9fb;
+      margin: 6px 0 4px;
+    }
+    .ex-files {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .ex-files code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #9beff0;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 6px;
+      border-radius: 4px;
+      word-break: break-all;
+    }
+    .status-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #bfd0d6;
+    }
+    .status-badge.OK {
+      background: rgba(0, 186, 188, 0.2);
+      border-color: rgba(0, 186, 188, 0.6);
+      color: #5ef7f9;
+    }
+    .status-badge.KO, .status-badge.COMPILE_ERROR, .status-badge.FORBIDDEN, .status-badge.TIMEOUT, .status-badge.CRASH {
+      background: rgba(224, 90, 84, 0.2);
+      border-color: rgba(224, 90, 84, 0.6);
+      color: #ffa29e;
+    }
+    .status-badge.NOT_IMPLEMENTED, .status-badge.MISSING_TOOLCHAIN, .status-badge.MISSING_FILE {
+      background: rgba(198, 154, 116, 0.15);
+      border-color: rgba(198, 154, 116, 0.45);
+      color: #ebd0b6;
+    }
+
+    .ex-actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .hint-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(0, 186, 188, 0.08);
+      border: 1px solid rgba(0, 186, 188, 0.28);
+      color: #d2f0f2;
+      font-size: 12.5px;
+      display: none;
+    }
+    .hint-box strong {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--cyan-bright);
+      margin-bottom: 3px;
+    }
+
+    /* Evaluation Console (Right column) */
+    .console-panel {
+      position: sticky;
+      top: 74px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .console-head {
+      padding: 12px 16px;
+      background: rgba(0, 186, 188, 0.06);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .console-head strong {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #dff5f7;
+    }
+    .console-body {
+      padding: 14px 16px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .console-empty {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .console-empty code {
+      display: block;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #04080b;
+      border: 1px solid var(--border);
+      color: #7eeef0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+    }
+
+    .result-block {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: rgba(7, 12, 16, 0.85);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .result-block-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      flex-wrap: wrap;
+    }
+    .test-list {
+      padding: 8px 12px;
+      display: grid;
+      gap: 5px;
+    }
+    .test-row {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .test-st { font-weight: 700; min-width: 112px; }
+    .test-st.OK { color: var(--green); }
+    .test-st.KO, .test-st.CRASH, .test-st.TIMEOUT { color: #ff8a84; }
+    .test-st.NOT_IMPLEMENTED { color: #e2b88f; }
+    .trace-details {
+      padding: 6px 12px 10px;
+      font-size: 11.5px;
+    }
+    .trace-details summary { cursor: pointer; color: #7eb7bc; font-weight: 600; }
+    .trace-details pre {
+      margin: 6px 0 0;
+      background: #030608;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      overflow-x: auto;
+      font-size: 11px;
+      color: #c5dde2;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .console-panel { position: static; }
+      .pdf-frame { height: 520px; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 18px 14px 48px; }
+      .hero { padding: 18px; }
+      .topbar-inner { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <a class="back-link" href="/">
+          <span class="logo">42</span>
+          <span>FORTY-FAC</span>
+        </a>
+        <div class="crumb">
+          <span>/</span>
+          <a href="/">← Holy Graph</a>
+          <span>/</span>
+          <span id="crumbMod">Project</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <select class="ring-select" id="ringSwitcher" aria-label="Switch project"></select>
+        <div class="xp-chip">
+          LVL <b id="topLevel">0.00</b> · <b id="topXp">0</b> XP ·
+          <i class="srv-dot" id="srvDot"></i><span id="srvLabel">CONNECTING</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-kicker" id="heroKicker">FORTY-FAC // PROJECT</div>
+          <h1 id="heroTitle">Loading project...</h1>
+          <p class="hero-desc" id="heroDesc"></p>
+          <div class="hero-meta" id="heroMeta"></div>
+        </div>
+        <div class="score-card" id="scoreCard">
+          <div class="score-big" id="scoreBig">0%</div>
+          <div class="score-label" id="scoreLabel">NOT STARTED</div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <a class="btn pdf" id="btnOpenPdf" href="#" target="_blank" rel="noopener">📄 Read Subject (42 PDF) ↗</a>
+        <button class="btn" id="btnTogglePdf" type="button">👁 Preview PDF Here</button>
+        <button class="btn primary" id="btnEvalAll" type="button">▶ Evaluate Project (Moulinette)</button>
+        <button class="btn" id="btnNormAll" type="button">✓ Run Norminette</button>
+      </div>
+    </section>
+
+    <section class="pdf-drawer" id="pdfDrawer">
+      <div class="pdf-drawer-bar">
+        <strong id="pdfDrawerTitle">Subject PDF</strong>
+        <div style="display:flex;gap:8px">
+          <a class="btn sm pdf" id="pdfDrawerNewTab" href="#" target="_blank" rel="noopener">Open in New Tab ↗</a>
+          <button class="btn sm" id="pdfDrawerClose" type="button">Hide PDF</button>
+        </div>
+      </div>
+      <iframe class="pdf-frame" id="pdfFrame" title="42 Subject PDF"></iframe>
+    </section>
+
+    <section class="workspace-grid">
+      <div>
+        <h2 class="section-title">Exercises &amp; Evaluation</h2>
+        <div class="ex-list" id="exList"></div>
+      </div>
+
+      <aside class="console-panel">
+        <div class="console-head">
+          <strong id="consoleTitle">Moulinette Output</strong>
+          <span id="consoleMeta" style="font-size:11px;color:#7ea3aa">Ready</span>
+        </div>
+        <div class="console-body" id="consoleBody">
+          <div class="console-empty">
+            Click <strong>Evaluate Project</strong> or any exercise's <strong>Evaluate</strong> button to compile and run the local Moulinette tests right here.
+            <code id="cliHint">./moulinette grade</code>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getParams() {
+      const url = new URL(window.location.href);
+      let id = url.searchParams.get("id");
+      if (!id && url.pathname.startsWith("/project/")) {
+        id = decodeURIComponent(url.pathname.slice("/project/".length).replace(/\/+$/, ""));
+      }
+      const ex = url.searchParams.get("ex");
+      return { id: id || "ring00_java3", ex: ex || null };
+    }
+
+    let modules = [];
+    let currentMod = null;
+    let currentState = { exercises: {}, xp: 0, level: 0, summaries: {} };
+    let serverLive = false;
+    let focusEx = getParams().ex;
+    let didInitialScroll = false;
+    let isEvaluating = false;
+
+    function levelForXP(xp) {
+      let rem = Math.max(0, Number(xp || 0));
+      let lvl = 0;
+      while (lvl < 100) {
+        const need = 1000 + lvl * 500;
+        if (rem < need) return lvl + rem / need;
+        rem -= need;
+        lvl++;
+      }
+      return lvl;
+    }
+
+    function computeSummary(mod, state) {
+      const bucket = (state.exercises || {})[mod.id] || {};
+      let mand = 0, mandMax = 0, bonus = 0, bonusMax = 0, hasFail = false;
+      mod.exercises.forEach(e => {
+        const rec = bucket[e.id] || {};
+        const sc = Number(rec.score || 0);
+        if (e.is_bonus) { bonusMax += e.points; bonus += Math.min(e.points, sc); }
+        else { mandMax += e.points; mand += Math.min(e.points, sc); }
+        if (["KO", "COMPILE_ERROR", "FORBIDDEN", "TIMEOUT", "CRASH", "NORM_ERROR"].includes(rec.status)) {
+          hasFail = true;
+        }
+      });
+      const pct = mandMax ? Math.floor((mand * 100) / mandMax) : 0;
+      const validated = pct >= 80;
+      const bonusEarned = mand === mandMax ? bonus : 0;
+      const total = mand + bonusEarned;
+      const outstanding = validated && bonusMax > 0 && bonusEarned >= bonusMax;
+      return { mand, mandMax, pct, validated, bonusEarned, total, outstanding, hasFail };
+    }
+
+    function renderPage() {
+      if (!currentMod) return;
+      const mod = currentMod;
+      const ringTag = mod.ring === 6 ? "RUSH 00" : `RING 0${mod.ring}`;
+      const pdfUrl = `/subjects/${encodeURIComponent(mod.id)}.pdf`;
+      const sum = computeSummary(mod, currentState);
+
+      document.title = `forty-fac — ${ringTag} · ${mod.name}`;
+      document.getElementById("crumbMod").textContent = `${ringTag} · ${mod.name}`;
+      document.getElementById("heroKicker").textContent = `${ringTag} · ${mod.language} · ${mod.id}`;
+      document.getElementById("heroTitle").textContent = mod.name;
+      document.getElementById("heroDesc").textContent = mod.description;
+      const cliHint = document.getElementById("cliHint");
+      if (cliHint) cliHint.textContent = `./moulinette grade ${mod.id}`;
+
+      const prereqs = mod.prerequisites && mod.prerequisites.length
+        ? mod.prerequisites.join(", ")
+        : "None (Open)";
+      document.getElementById("heroMeta").innerHTML = `
+        <span class="meta-pill">XP: <strong>${mod.xp} XP</strong></span>
+        <span class="meta-pill">Directory: <code>${esc(mod.directory)}/</code></span>
+        <span class="meta-pill">Source: <code>${esc(mod.course_ref)}</code></span>
+        <span class="meta-pill">Recommended prereq: <code>${esc(prereqs)}</code></span>
+      `;
+
+      const scCard = document.getElementById("scoreCard");
+      scCard.classList.remove("validated", "failed");
+      if (sum.validated) scCard.classList.add("validated");
+      else if (sum.hasFail) scCard.classList.add("failed");
+      document.getElementById("scoreBig").textContent = sum.outstanding ? "125%" : `${sum.total}%`;
+      document.getElementById("scoreLabel").textContent = sum.outstanding
+        ? "OUTSTANDING"
+        : sum.validated
+          ? "VALIDATED"
+          : sum.hasFail
+            ? "NEEDS FIX"
+            : sum.mand > 0
+              ? "IN PROGRESS"
+              : "NOT STARTED";
+
+      document.getElementById("btnOpenPdf").href = pdfUrl;
+      document.getElementById("pdfDrawerTitle").textContent = `${ringTag} — ${mod.name} (42 Subject PDF)`;
+      document.getElementById("pdfDrawerNewTab").href = pdfUrl;
+      const frame = document.getElementById("pdfFrame");
+      if (document.getElementById("pdfDrawer").classList.contains("open") && frame.getAttribute("src") !== pdfUrl) {
+        frame.src = pdfUrl;
+      }
+
+      const xp = Number(currentState.xp || 0);
+      document.getElementById("topLevel").textContent = levelForXP(xp).toFixed(2);
+      document.getElementById("topXp").textContent = new Intl.NumberFormat("en-US").format(xp);
+
+      const bucket = (currentState.exercises || {})[mod.id] || {};
+      const exListEl = document.getElementById("exList");
+      exListEl.innerHTML = mod.exercises.map(ex => {
+        const rec = bucket[ex.id] || {};
+        const st = rec.status || "NOT_STARTED";
+        const sc = Number(rec.score || 0);
+        const cls = [
+          "ex-card",
+          ex.is_bonus ? "bonus" : "",
+          st === "OK" ? "ok" : (["KO", "COMPILE_ERROR", "FORBIDDEN", "TIMEOUT", "CRASH"].includes(st) ? "ko" : ""),
+          focusEx === ex.id ? "focused" : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <article class="${cls}" id="card-${esc(ex.id)}">
+            <div class="ex-head">
+              <div class="ex-id-row">
+                <span class="ex-code${ex.is_bonus ? " bonus" : ""}">${esc(ex.id.toUpperCase())}${ex.is_bonus ? " · BONUS" : ""}</span>
+                <span style="font-size:12px;color:#8ba5ae">${ex.is_bonus ? `+${ex.points} pts` : `${ex.points} pts`}</span>
+              </div>
+              <span class="status-badge ${esc(st)}">${st === "OK" ? `OK (${sc}/${ex.points})` : esc(st)}</span>
+            </div>
+            <div class="ex-title">${esc(ex.title)}</div>
+            <div class="ex-files">Turn-in: ${ex.files.map(f => `<code>${esc(mod.directory + "/" + f)}</code>`).join("")}</div>
+            <div class="ex-actions">
+              <button class="btn sm primary" data-eval="${esc(ex.id)}">▶ Evaluate ${esc(ex.id)}</button>
+              <button class="btn sm" data-norm="${esc(ex.id)}">Norm</button>
+              <button class="btn sm" data-hint="${esc(ex.id)}:1">Hint 1</button>
+              <button class="btn sm" data-hint="${esc(ex.id)}:2">Hint 2</button>
+              <button class="btn sm" data-hint="${esc(ex.id)}:3">Hint 3</button>
+            </div>
+            <div class="hint-box" id="hint-${esc(ex.id)}"></div>
+          </article>
+        `;
+      }).join("");
+
+      exListEl.querySelectorAll("[data-eval]").forEach(btn => {
+        btn.onclick = () => runGrade(mod.id, btn.getAttribute("data-eval"));
+      });
+      exListEl.querySelectorAll("[data-norm]").forEach(btn => {
+        btn.onclick = () => runNorm(mod.id, btn.getAttribute("data-norm"));
+      });
+      exListEl.querySelectorAll("[data-hint]").forEach(btn => {
+        btn.onclick = () => {
+          const [exId, lvl] = btn.getAttribute("data-hint").split(":");
+          loadHint(mod.id, exId, Number(lvl));
+        };
+      });
+
+      if (focusEx && !didInitialScroll) {
+        didInitialScroll = true;
+        const el = document.getElementById(`card-${focusEx}`);
+        if (el && focusEx !== "ex00") el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    async function runGrade(moduleId, exId = null) {
+      if (isEvaluating) return;
+      isEvaluating = true;
+      const evalAllBtn = document.getElementById("btnEvalAll");
+      if (evalAllBtn) evalAllBtn.disabled = true;
+      const body = document.getElementById("consoleBody");
+      const title = document.getElementById("consoleTitle");
+      const meta = document.getElementById("consoleMeta");
+      const label = exId ? `${moduleId} / ${exId}` : moduleId;
+      title.textContent = `Evaluating ${label}...`;
+      meta.textContent = "Running...";
+      body.innerHTML = `<div class="console-empty">Compiling and running local Moulinette tests for <strong>${esc(label)}</strong>...</div>`;
+
+      try {
+        const res = await fetch("/api/grade", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ module_id: moduleId, ex_id: exId })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        currentState = data.state || currentState;
+        renderPage();
+
+        const results = data.results || [];
+        title.textContent = `Moulinette · ${label}`;
+        meta.textContent = `${results.length} exercise(s) graded`;
+        body.innerHTML = results.map(r => {
+          const testsHtml = (r.tests || []).map(t => `
+            <div class="test-row">
+              <span class="test-st ${esc(t.status)}">[${esc(t.status)}]</span>
+              <span><strong>${esc(t.name)}</strong>${t.message ? " — " + esc(t.message) : ""}${t.expected ? ` (expected: ${esc(t.expected)}, got: ${esc(t.got)})` : ""}</span>
+            </div>
+          `).join("");
+          return `
+            <div class="result-block">
+              <div class="result-block-head">
+                <div>
+                  <span class="status-badge ${esc(r.status)}">${esc(r.status)}</span>
+                  <strong style="margin-left:7px">${esc(r.ex_id)}</strong>
+                </div>
+                <span style="font-family:ui-monospace,monospace;font-size:11.5px;color:#7ef4f6">${r.score}/${r.max_score} pts · ${r.duration_ms}ms</span>
+              </div>
+              ${testsHtml ? `<div class="test-list">${testsHtml}</div>` : ""}
+              ${r.trace ? `<details class="trace-details"${r.status !== "OK" ? " open" : ""}><summary>Trace (${esc(r.trace_path || "")})</summary><pre>${esc(r.trace)}</pre></details>` : ""}
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        title.textContent = "Evaluation Error";
+        meta.textContent = "Offline / Error";
+        body.innerHTML = `<div class="console-empty">${esc(err.message || String(err))}<code>cd /mnt/games/revision/forty-fac && ./moulinette serve</code></div>`;
+      } finally {
+        isEvaluating = false;
+        if (evalAllBtn) evalAllBtn.disabled = false;
+      }
+    }
+
+    async function runNorm(moduleId, exId = null) {
+      const body = document.getElementById("consoleBody");
+      const title = document.getElementById("consoleTitle");
+      const meta = document.getElementById("consoleMeta");
+      const label = exId ? `${moduleId} / ${exId}` : moduleId;
+      title.textContent = `Norminette · ${label}`;
+      meta.textContent = "Scanning...";
+      try {
+        const res = await fetch("/api/norm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ module_id: moduleId, ex_id: exId })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        meta.textContent = `${data.error_count} errors · ${data.warn_count} warnings`;
+        body.innerHTML = data.findings.length === 0
+          ? `<div class="result-block"><div class="result-block-head"><span class="status-badge OK">NORM OK</span><span style="color:#8ff5f7">0 errors, 0 warnings</span></div></div>`
+          : `<div class="result-block"><div class="result-block-head"><span class="status-badge ${data.ok ? "OK" : "KO"}">${data.ok ? "NORM OK" : "NORM ERROR"}</span><span>${data.error_count} err · ${data.warn_count} warn</span></div><div class="test-list">${data.findings.map(f => `<div class="test-row"><span class="test-st ${f.severity === "ERROR" ? "KO" : "NOT_IMPLEMENTED"}">[${esc(f.severity)}]</span><span>${esc(f.path)}${f.line ? ":" + f.line : ""} — ${esc(f.message)}</span></div>`).join("")}</div></div>`;
+      } catch (err) {
+        body.innerHTML = `<div class="console-empty">${esc(err.message || String(err))}</div>`;
+      }
+    }
+
+    async function loadHint(moduleId, exId, level) {
+      const box = document.getElementById(`hint-${exId}`);
+      if (!box) return;
+      box.style.display = "block";
+      box.innerHTML = `<strong>LOADING HINT ${level}...</strong>`;
+      try {
+        const res = await fetch(`/api/hint/${encodeURIComponent(moduleId)}/${encodeURIComponent(exId)}?level=${level}`, { cache: "no-store" });
+        const data = await res.json();
+        box.innerHTML = `<strong>HINT ${data.level}/${data.max_level}</strong>${esc(data.hint)}`;
+      } catch (err) {
+        box.innerHTML = `<strong>ERROR</strong>${esc(err.message || String(err))}`;
+      }
+    }
+
+    // Wire buttons
+    document.getElementById("btnEvalAll").onclick = () => currentMod && runGrade(currentMod.id, null);
+    document.getElementById("btnNormAll").onclick = () => currentMod && runNorm(currentMod.id, null);
+    document.getElementById("btnTogglePdf").onclick = () => {
+      const drawer = document.getElementById("pdfDrawer");
+      const opening = !drawer.classList.contains("open");
+      drawer.classList.toggle("open", opening);
+      if (opening && currentMod) {
+        document.getElementById("pdfFrame").src = `/subjects/${encodeURIComponent(currentMod.id)}.pdf`;
+      }
+    };
+    document.getElementById("pdfDrawerClose").onclick = () => {
+      document.getElementById("pdfDrawer").classList.remove("open");
+    };
+
+    async function init() {
+      const { id } = getParams();
+      try {
+        const [mRes, sRes] = await Promise.all([
+          fetch("/api/modules", { cache: "no-store" }),
+          fetch("/api/state", { cache: "no-store" })
+        ]);
+        if (!mRes.ok) throw new Error("Server unreachable");
+        const mData = await mRes.json();
+        modules = mData.modules || [];
+        if (sRes.ok) currentState = await sRes.json();
+        serverLive = true;
+        document.getElementById("srvDot").classList.add("live");
+        document.getElementById("srvLabel").textContent = "SERVER LIVE";
+
+        const sel = document.getElementById("ringSwitcher");
+        sel.innerHTML = modules.map(m => {
+          const tag = m.ring === 6 ? "Rush 00" : `Ring 0${m.ring}`;
+          return `<option value="${esc(m.id)}">${esc(tag)} — ${esc(m.name)}</option>`;
+        }).join("");
+        sel.value = modules.some(m => m.id === id) ? id : modules[0]?.id;
+        sel.onchange = () => {
+          window.location.href = `/project/${encodeURIComponent(sel.value)}`;
+        };
+
+        currentMod = modules.find(m => m.id === sel.value) || modules[0];
+        renderPage();
+      } catch (err) {
+        document.getElementById("srvLabel").textContent = "OFFLINE";
+        document.getElementById("heroTitle").textContent = "Start the forty-fac local server";
+        document.getElementById("heroDesc").textContent = "Run ./moulinette serve in /mnt/games/revision/forty-fac and open http://127.0.0.1:8042/";
+      }
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
