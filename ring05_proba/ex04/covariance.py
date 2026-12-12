@@ -1,4 +1,4 @@
-"""Ring 05 - ex04: Covariance, Corrélation & Transformations.
+"""Ring 05 - ex04: Covariance, Corrélation & Inégalités (Markov / Bienaymé-Tchebychev).
 
 Bibliothèque standard Python uniquement (math, fractions, random).
 Imports interdits : numpy, scipy, sympy, pandas.
@@ -36,6 +36,14 @@ def linear_combination_variance(
     joint: dict[tuple[float, float], float], a: float, b: float, c: float = 0.0
 ) -> float:
     """Calcule Var(aX + bY + c) = a^2 Var(X) + b^2 Var(Y) + 2ab Cov(X, Y)."""
+    raise NotImplementedError("TODO")
+
+
+def markov_bound(expectation_val: float, a: float) -> float:
+    """Calcule la borne de Markov min(1.0, E[X] / a) pour X >= 0 et a > 0.
+
+    Lève ValueError si expectation_val < 0 ou a <= 0.
+    """
     raise NotImplementedError("TODO")
 
 

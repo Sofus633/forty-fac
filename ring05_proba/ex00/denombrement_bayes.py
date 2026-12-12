@@ -1,10 +1,15 @@
-"""Ring 05 - ex00: Dénombrement & Formule de Bayes.
+"""Ring 05 - ex00: Dénombrement, Algèbre d'Événements & Formule de Bayes.
 
 Bibliothèque standard Python uniquement (math, fractions, random).
 Imports interdits : numpy, scipy, sympy, pandas.
 """
 
 from __future__ import annotations
+
+
+def permutations(n: int) -> int:
+    """Calcule le nombre de permutations n!. Lève ValueError si n < 0."""
+    raise NotImplementedError("TODO")
 
 
 def arrangements(n: int, k: int) -> int:
@@ -23,10 +28,26 @@ def combinations(n: int, k: int) -> int:
     raise NotImplementedError("TODO")
 
 
-def permutations_with_repetition(n: int, counts: list[int]) -> int:
-    """Calcule le coefficient multinomial n! / (k_1! * ... * k_r!).
+def prob_union(p_a: float, p_b: float, p_a_and_b: float) -> float:
+    """Calcule P(A U B) = P(A) + P(B) - P(A ∩ B).
 
-    Lève ValueError si n < 0, un count < 0 ou sum(counts) != n.
+    Lève ValueError si les probabilités sont incohérentes ou hors [0, 1].
+    """
+    raise NotImplementedError("TODO")
+
+
+def prob_sym_diff(p_a: float, p_b: float, p_a_and_b: float) -> float:
+    """Calcule P(A Δ B) = P(A) + P(B) - 2 * P(A ∩ B).
+
+    Lève ValueError si les probabilités sont incohérentes ou hors [0, 1].
+    """
+    raise NotImplementedError("TODO")
+
+
+def prob_conditional(p_a_and_b: float, p_b: float) -> float:
+    """Calcule P(A | B) = P(A ∩ B) / P(B).
+
+    Lève ValueError si p_b <= 0, probas hors [0, 1] ou p_a_and_b > p_b.
     """
     raise NotImplementedError("TODO")
 

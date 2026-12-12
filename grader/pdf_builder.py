@@ -24,18 +24,65 @@ SVG_42_LOGO = """<svg viewBox="0 0 120 84" width="84" height="58" xmlns="http://
 </svg>"""
 
 
+def _replace_frac(s: str) -> str:
+    """Replace \\frac{num}{den} with balanced-brace support for nested braces."""
+    while r"\frac{" in s:
+        idx = s.find(r"\frac{")
+        # Parse first balanced {...}
+        i = idx + len(r"\frac")
+        if i >= len(s) or s[i] != "{":
+            break
+        depth = 0
+        num_start = i + 1
+        num_end = -1
+        for j in range(i, len(s)):
+            if s[j] == "{" and (j == 0 or s[j - 1] != "\\"):
+                depth += 1
+            elif s[j] == "}" and (j == 0 or s[j - 1] != "\\"):
+                depth -= 1
+                if depth == 0:
+                    num_end = j
+                    break
+        if num_end == -1:
+            break
+        k = num_end + 1
+        while k < len(s) and s[k] == " ":
+            k += 1
+        if k >= len(s) or s[k] != "{":
+            break
+        depth = 0
+        den_start = k + 1
+        den_end = -1
+        for j in range(k, len(s)):
+            if s[j] == "{" and (j == 0 or s[j - 1] != "\\"):
+                depth += 1
+            elif s[j] == "}" and (j == 0 or s[j - 1] != "\\"):
+                depth -= 1
+                if depth == 0:
+                    den_end = j
+                    break
+        if den_end == -1:
+            break
+        num = s[num_start:num_end]
+        den = s[den_start:den_end]
+        rep = f"<span class='mfrac'><span class='mnum'>{num}</span><span class='mden'>{den}</span></span>"
+        s = s[:idx] + rep + s[den_end + 1:]
+    return s
+
+
 def _latex_to_html(expr: str) -> str:
     """Convert common inline/display LaTeX math snippets from subject.md into crisp HTML math."""
     s = expr.strip()
-    # Strip \text{...} / \mathrm{...}
-    s = re.sub(r"\\(?:text|mathrm|mathbf|operatorname)\{([^}]*)\}", r"\1", s)
-    # Fractions \frac{a}{b} -> (a)/(b) or inline styled fraction
-    for _ in range(3):
-        s = re.sub(
-            r"\\frac\{([^{}]+)\}\{([^{}]+)\}",
-            r"<span class='mfrac'><span class='mnum'>\1</span><span class='mden'>\2</span></span>",
-            s,
-        )
+    # Protect literal escaped braces and underscores
+    s = s.replace(r"\{", "\x01LBRACE\x01").replace(r"\}", "\x01RBRACE\x01")
+    s = s.replace(r"\_", "\x01UNDER\x01")
+    # Strip \text{...} / \mathrm{...} / \mathcal{...}
+    s = re.sub(r"\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\\mathcal\{([^{}]*)\}", r"<span class='mcal'>\1</span>", s)
+    s = re.sub(r"\\pmod\{([^{}]*)\}", r" (mod \1)", s)
+    s = re.sub(r"\\pmod\s+([A-Za-z0-9_]+)", r" (mod \1)", s)
+    # Fractions \frac{a}{b} with balanced braces
+    s = _replace_frac(s)
     # Binomial \binom{n}{k}
     s = re.sub(r"\\binom\{([^{}]+)\}\{([^{}]+)\}", r"C(\1, \2)", s)
     # Blackboard bold
@@ -43,44 +90,56 @@ def _latex_to_html(expr: str) -> str:
     s = s.replace(r"\mathbb{R}", "ℝ").replace(r"\mathbb{Z}", "ℤ").replace(r"\mathbb{F}", "𝔽")
     # Overline / bar
     s = re.sub(r"\\(?:bar|overline)\{([^{}]+)\}", r"<span class='mbar'>\1</span>", s)
-    # Common symbols
+    # Common symbols (longer macros before shorter prefixes like \left before \le)
     replacements = [
+        (r"\left", ""), (r"\right", ""),
         (r"\qquad", " &nbsp;&nbsp; "),
         (r"\quad", " &nbsp; "),
         (r"\,", " "),
         (r"\;", " "),
-        (r"\le", "≤"), (r"\leq", "≤"),
-        (r"\ge", "≥"), (r"\geq", "≥"),
+        (r"\!", ""),
+        (r"\ ", " "),
+        (r"\Leftrightarrow", "⇔"), (r"\Rightarrow", "⇒"), (r"\Leftarrow", "⇐"),
+        (r"\leftrightarrow", "↔"), (r"\rightarrow", "→"), (r"\leftarrow", "←"),
+        (r"\implies", "⇒"), (r"\iff", "⇔"), (r"\mapsto", "↦"), (r"\to", "→"),
+        (r"\subseteq", "⊆"), (r"\subset", "⊂"),
+        (r"\notin", "∉"), (r"\in", "∈"),
+        (r"\leq", "≤"), (r"\le", "≤"),
+        (r"\geq", "≥"), (r"\ge", "≥"),
         (r"\neq", "≠"), (r"\ne", "≠"),
         (r"\approx", "≈"), (r"\equiv", "≡"),
-        (r"\times", "×"), (r"\cdot", "·"),
+        (r"\times", "×"), (r"\cdot", "·"), (r"\oplus", "⊕"), (r"\circ", "∘"),
         (r"\pm", "±"), (r"\infty", "∞"),
-        (r"\in", "∈"), (r"\notin", "∉"),
-        (r"\subset", "⊂"), (r"\subseteq", "⊆"),
         (r"\cup", "∪"), (r"\cap", "∩"), (r"\emptyset", "∅"),
         (r"\forall", "∀"), (r"\exists", "∃"),
-        (r"\implies", "⇒"), (r"\iff", "⇔"), (r"\to", "→"), (r"\rightarrow", "→"),
-        (r"\mapsto", "↦"),
+        (r"\land", "∧"), (r"\lor", "∨"), (r"\neg", "¬"),
+        (r"\mid", " | "), (r"\perp", "⊥"), (r"\triangle", "△"),
+        (r"\ldots", "…"), (r"\cdots", "…"), (r"\dots", "…"),
         (r"\sum", "∑"), (r"\prod", "∏"), (r"\int", "∫"),
         (r"\sqrt", "√"),
+        (r"\ell", "ℓ"),
         (r"\pi", "π"), (r"\sigma", "σ"), (r"\mu", "μ"), (r"\lambda", "λ"),
-        (r"\rho", "ρ"), (r"\tau", "τ"), (r"\phi", "φ"), (r"\varphi", "φ"),
+        (r"\rho", "ρ"), (r"\tau", "τ"), (r"\varphi", "φ"), (r"\phi", "φ"),
         (r"\varepsilon", "ε"), (r"\epsilon", "ε"), (r"\alpha", "α"), (r"\beta", "β"),
         (r"\delta", "δ"), (r"\Delta", "Δ"), (r"\Omega", "Ω"), (r"\omega", "ω"),
         (r"\lfloor", "⌊"), (r"\rfloor", "⌋"), (r"\lceil", "⌈"), (r"\rceil", "⌉"),
         (r"\log_2", "log<sub>2</sub>"), (r"\log", "log"), (r"\ln", "ln"), (r"\exp", "exp"),
-        (r"\mod", " mod "), (r"\bmod", " mod "),
-        (r"\{", "{"), (r"\}", "}"),
-        (r"\left", ""), (r"\right", ""),
+        (r"\max", "max"), (r"\min", "min"), (r"\sup", "sup"), (r"\inf", "inf"), (r"\gcd", "gcd"),
+        (r"\bmod", " mod "), (r"\mod", " mod "),
     ]
     for old, new in replacements:
-        s = s.replace(old, new)
-    # Superscripts & subscripts
-    s = re.sub(r"\^\{([^{}]+)\}", r"<sup>\1</sup>", s)
-    s = re.sub(r"_\{([^{}]+)\}", r"<sub>\1</sub>", s)
+        if old[-1].isalpha():
+            s = re.sub(re.escape(old) + r"(?![A-Za-z])", new, s)
+        else:
+            s = s.replace(old, new)
+    # Superscripts & subscripts (repeat once for nested)
+    for _ in range(2):
+        s = re.sub(r"\^\{([^{}]+)\}", r"<sup>\1</sup>", s)
+        s = re.sub(r"_\{([^{}]+)\}", r"<sub>\1</sub>", s)
     s = re.sub(r"\^([A-Za-z0-9*+\-])", r"<sup>\1</sup>", s)
     s = re.sub(r"_([A-Za-z0-9])", r"<sub>\1</sub>", s)
     s = s.replace("{", "").replace("}", "")
+    s = s.replace("\x01LBRACE\x01", "{").replace("\x01RBRACE\x01", "}").replace("\x01UNDER\x01", "_")
     return s
 
 
@@ -318,7 +377,7 @@ def build_42_subject_html(module_spec, markdown_text: str) -> str:
         sec_id = f"chap-{idx + 1}"
         toc_items.append(
             f'<div class="toc-row"><span class="toc-num">{roman}</span>'
-            f'<span class="toc-title">{html.escape(title)}</span>'
+            f'<span class="toc-title">{_render_inline(title)}</span>'
             f'<span class="toc-dots"></span>'
             f'<span class="toc-tag">{html.escape(ex_id.upper() if ex_id else "INFO")}</span></div>'
         )
@@ -327,7 +386,7 @@ def build_42_subject_html(module_spec, markdown_text: str) -> str:
         chapter_blocks.append(f"""
         <section class="chapter{page_break}" id="{sec_id}">
           <div class="chapter-kicker">Chapter {roman}</div>
-          <h2 class="chapter-title">{html.escape(title)}</h2>
+          <h2 class="chapter-title">{_render_inline(title)}</h2>
           {ex_box}
           <div class="chapter-body">
             {_render_blocks(clines)}

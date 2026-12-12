@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class Entrepot<T extends Comparable<T>> {
+public class Entrepot<T> {
     public Entrepot() {
         throw new UnsupportedOperationException("TODO");
     }

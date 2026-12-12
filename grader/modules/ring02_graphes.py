@@ -18,74 +18,74 @@ SUBPROCESS_TIMEOUT = 10
 EXERCISES: list[ExerciseSpec] = [
     ExerciseSpec(
         ex_id="ex00",
-        title="Relations Binaires & Propriétés",
+        title="Relations Binaires, Composition & Équivalence",
         files=["ex00/relations.py"],
         points=20,
         is_bonus=False,
         hints=[
             "Une relation sur A est réflexive si (a, a) ∈ R pour tout a ∈ A ; attention à la relation vide sur un ensemble non vide.",
+            "Convention RelationSlide : R2 o R1 = {(a, c) | ∃b, (a, b) ∈ R1 et (b, c) ∈ R2} ; R^0 est la diagonale {(a, a) | a ∈ A}.",
             "Pour les classes d'équivalence, vérifiez d'abord is_equivalence puis regroupez {x ∈ A | (a, x) ∈ R} en frozenset uniques.",
-            "Pour la fermeture transitive (Roy-Warshall), itérez sur chaque pivot k ∈ A : si (i, k) ∈ R et (k, j) ∈ R alors ajoutez (i, j).",
         ],
     ),
     ExerciseSpec(
         ex_id="ex01",
-        title="Représentations, Degrés & Graphes Spéciaux",
-        files=["ex01/representations.py"],
+        title="Relations d'Ordre, Bornes, Hasse & Treillis",
+        files=["ex01/ordres_hasse.py"],
         points=20,
         is_bonus=False,
         hints=[
-            "Un graphe simple non orienté a une matrice carrée symétrique à valeurs dans {0, 1} avec une diagonale entièrement nulle.",
-            "Pour verify_handshaking : en non orienté m = sum(d(x)) // 2 (chaque arête apparaît deux fois) ; en orienté m = sum(d^+) = sum(d^-).",
-            "Pour transpose_graph, initialisez tous les sommets de adj comme clés (même ceux sans prédécesseurs) puis inversez chaque arc u -> v en v -> u.",
+            "sup(B) est le plus petit élément (least_element) des majorants de B ; inf(B) est le plus grand élément des minorants de B.",
+            "Pour le diagramme de Hasse, gardez (a, b) ∈ R avec a != b uniquement s'il n'existe aucun c intermédiaire distinct tel que (a, c) ∈ R et (c, b) ∈ R.",
+            "Un ensemble ordonné est un treillis ssi toute paire {x, y} possède à la fois un supremum et un infimum.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex02",
-        title="Parcours BFS, DFS, Connexité & Cycles",
-        files=["ex02/parcours.py"],
+        title="Représentations, Degrés, Sous-graphes & Puissances de Matrices",
+        files=["ex02/representations.py"],
         points=20,
         is_bonus=False,
         hints=[
-            "Triez toujours les voisins avec sorted(adj[u]) avant de les empiler/enfiler pour garantir un parcours déterministe.",
-            "Pour has_cycle_directed, utilisez un DFS à 3 couleurs (0=blanc, 1=gris/en cours, 2=noir/terminé) : un arc vers un sommet gris révèle un circuit.",
-            "Un graphe non orienté est biparti ssi il est 2-coloriable par BFS sur chaque composante connexe sans conflit de couleur.",
+            "Un graphe simple non orienté a une matrice carrée symétrique à valeurs dans {0, 1} avec une diagonale entièrement nulle.",
+            "Pour complement_graph, reliez chaque sommet u à tous les v != u qui ne sont pas voisins de u dans adj (triés).",
+            "Pour is_connected_matrix, calculez S = sum_{i=1}^n A^i : pour n >= 2, le graphe est connexe ssi tous les coefficients de S sont > 0.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex03",
-        title="Tri Topologique & Composantes Fortement Connexes",
-        files=["ex03/dag_cfc.py"],
+        title="Connexité, Cycles, Graphes Bipartis, Arbres & Euler",
+        files=["ex03/connexite_arbres.py"],
         points=20,
         is_bonus=False,
         hints=[
-            "Pour Kahn déterministe, stockez les sommets de degré entrant 0 dans un tas min (heapq) et décrémentez le degré entrant des voisins.",
-            "Pour Kosaraju : 1) DFS pour obtenir l'ordre de fin décroissant, 2) DFS sur le graphe transposé dans cet ordre pour extraire chaque CFC.",
-            "Pour condensation_graph, mappez chaque sommet vers l'indice de sa CFC et ajoutez l'arc comp(u) -> comp(v) uniquement si comp(u) != comp(v).",
+            "Un graphe non orienté non vide est un arbre ssi il est connexe et sans cycle (ou connexe avec exactement n - 1 arêtes).",
+            "Pour spanning_tree, vérifiez d'abord la connexité (et non-vacuité), puis construisez l'arbre par parcours en ajoutant uniquement les arêtes vers des sommets non visités.",
+            "Théorème d'Euler : tous les sommets de degré > 0 doivent être dans la même composante connexe ; 0 sommet impair => 'cycle', 2 => 'path', sinon 'none'.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex04",
-        title="Plus Courts Chemins & Arbres Couvrants",
-        files=["ex04/chemins_arbres.py"],
+        title="Graphes Orientés : Sources/Puits, Circuits, Tri Topologique & CFC",
+        files=["ex04/orientes_dag.py"],
         points=20,
         is_bonus=False,
         hints=[
-            "Dans Dijkstra, vérifiez l'absence de poids négatifs (ValueError) et utilisez heapq avec (dist, sommet) en ignorant les entrées obsolètes.",
-            "Dans Bellman-Ford, relâchez tous les arcs |V| - 1 fois, puis une |V|-ième passe sur les sommets accessibles détecte un cycle absorbant.",
-            "Dans Kruskal, triez les arêtes par poids croissant et utilisez Union-Find (find avec compression de chemin + union par rang).",
+            "Une source a d^-(x) == 0 et un puits a d^+(x) == 0 ; un sommet isolé est à la fois source et puits.",
+            "Pour topological_sort, retirez itérativement les sources (d^- == 0) et décrémentez d^- de leurs successeurs ; si moins de n sommets sortent, il y a un circuit.",
+            "Pour strongly_connected_components, deux sommets sont dans la même CFC s'ils sont mutuellement accessibles (Kosaraju, Tarjan ou accessibilité mutuelle).",
         ],
     ),
     ExerciseSpec(
         ex_id="ex05",
-        title="BONUS : Graphes Eulériens & Coloration",
-        files=["ex05/euler_coloration.py"],
+        title="BONUS : Arborescences & Validation Eulérien/Hamiltonien",
+        files=["ex05/arborescences.py"],
         points=25,
         is_bonus=True,
         hints=[
-            "Théorème d'Euler : tous les sommets de degré > 0 doivent être dans la même composante connexe ; 0 sommet impair => 'cycle', 2 => 'path', sinon 'none'.",
-            "Pour Hierholzer en non orienté, démarrez d'un sommet de degré impair (si 'path') ou d'un sommet de degré > 0 (si 'cycle'), et consommez chaque arête dans les deux sens.",
-            "Welsh-Powell : triez les sommets par (-deg(u), u), attribuez la couleur c au premier sommet non colorié puis à tout sommet non colorié non adjacent à un sommet déjà de couleur c.",
+            "Une arborescence (non vide) a une unique racine r (d^-(r) == 0), d^-(x) == 1 pour tout x != r, et tous les sommets sont atteignables depuis r.",
+            "Pour is_valid_eulerian_trail, comparez le multi-ensemble (Counter) des arêtes non orientées parcourues par trail avec celui du graphe adj.",
+            "Pour is_valid_hamiltonian_cycle, vérifiez n >= 3, len(cycle) == n + 1, cycle[0] == cycle[-1], tous les sommets visités une fois et chaque pas présent dans adj.",
         ],
     ),
 ]
@@ -233,7 +233,8 @@ def assert_raises(exc_type, fn, *args, **kwargs):
         raise
     except Exception as other:
         raise AssertionError(
-            f"Exception attendue {exc_type.__name__}, reçue {type(other).__name__}|||{exc_type.__name__}|||{type(other).__name__}"
+            f"Exception attendue {exc_type.__name__}, reçue {type(other).__name__}"
+            f"|||{exc_type.__name__}|||{type(other).__name__}"
         )
     raise AssertionError(
         f"Devait lever {exc_type.__name__}|||{exc_type.__name__}|||retour {res!r}"
@@ -255,10 +256,9 @@ sys.__stdout__.write(SENTINEL + json.dumps({"import_error": "", "results": resul
 
 _TEST_SCRIPTS: dict[str, str] = {
     "ex00": r"""
-# TD5 ex.1: E = {1,2,3,4}, blocs {1,2} et {3,4}
 def t_td5_ex1_equivalence():
     u = {1, 2, 3, 4}
-    r = {(1,1),(1,2),(2,1),(2,2),(3,3),(3,4),(4,3),(4,4)}
+    r = {(1, 1), (1, 2), (2, 1), (2, 2), (3, 3), (3, 4), (4, 3), (4, 4)}
     assert_eq(mod.is_reflexive(u, r), True, "TD5 ex1 réflexive")
     assert_eq(mod.is_symmetric(u, r), True, "TD5 ex1 symétrique")
     assert_eq(mod.is_antisymmetric(u, r), False, "TD5 ex1 antisymétrique")
@@ -279,7 +279,6 @@ def t_congruence_mod3():
     )
 
 def t_antidiagonal_trap():
-    # Auto-test gr.html Q1: A={0..4}, y = 4 - x
     u = {0, 1, 2, 3, 4}
     r = {(x, 4 - x) for x in u}
     assert_eq(mod.is_reflexive(u, r), False, "y=4-x non réflexive")
@@ -287,6 +286,31 @@ def t_antidiagonal_trap():
     assert_eq(mod.is_antisymmetric(u, r), False, "y=4-x non antisymétrique")
     assert_eq(mod.is_transitive(u, r), False, "y=4-x non transitive")
     assert_raises(ValueError, mod.equivalence_classes, u, r)
+
+def t_relation_matrix_and_composition():
+    ordered = [1, 2, 3]
+    r1 = {(1, 2), (2, 3)}
+    r2 = {(2, 1), (3, 1)}
+    assert_eq(
+        mod.relation_to_matrix(ordered, r1),
+        [[0, 1, 0], [0, 0, 1], [0, 0, 0]],
+        "Matrice booléenne M_R1",
+    )
+    # R2 o R1 = {(a, c) | exists b: (a, b) in R1 and (b, c) in R2}
+    # (1, 2) in R1 and (2, 1) in R2 => (1, 1); (2, 3) in R1 and (3, 1) in R2 => (2, 1)
+    assert_eq(mod.compose_relations(r2, r1), {(1, 1), (2, 1)}, "Composition R2 o R1")
+    # R1 o R2 : (2, 1) in R2 and (1, 2) in R1 => (2, 2); (3, 1) in R2 and (1, 2) in R1 => (3, 2)
+    assert_eq(mod.compose_relations(r1, r2), {(2, 2), (3, 2)}, "Composition R1 o R2")
+
+def t_relation_power():
+    u = {1, 2, 3, 4}
+    r = {(1, 2), (2, 3), (3, 4)}
+    assert_eq(mod.relation_power(u, r, 0), {(1, 1), (2, 2), (3, 3), (4, 4)}, "R^0 = Δ_A")
+    assert_eq(mod.relation_power(u, r, 1), r, "R^1 = R")
+    assert_eq(mod.relation_power(u, r, 2), {(1, 3), (2, 4)}, "R^2")
+    assert_eq(mod.relation_power(u, r, 3), {(1, 4)}, "R^3")
+    assert_eq(mod.relation_power(u, r, 4), set(), "R^4 vide")
+    assert_raises(ValueError, mod.relation_power, u, r, -1)
 
 def t_empty_and_identity():
     u = {1, 2}
@@ -296,41 +320,78 @@ def t_empty_and_identity():
     assert_eq(mod.is_transitive(u, set()), True, "Vide transitive")
     ident = {(1, 1), (2, 2)}
     assert_eq(mod.is_equivalence(u, ident), True, "Égalité est équivalence")
-    assert_eq(mod.is_order(u, ident), True, "Égalité est aussi ordre")
-
-def t_divisibility_order():
-    # TD5 ex.8: divisibilité sur {2, 3, 4, 6, 12}
-    u = {2, 3, 4, 6, 12}
-    r = {(a, b) for a in u for b in u if b % a == 0}
-    assert_eq(mod.is_order(u, r), True, "Divisibilité est un ordre")
-    mins, maxs = mod.minimal_maximal_elements(u, r)
-    assert_eq(mins, {2, 3}, "Minimaux de {2,3,4,6,12}")
-    assert_eq(maxs, {12}, "Maximaux de {2,3,4,6,12}")
-
-def t_order_error():
-    u = {1, 2}
-    r = {(1, 1), (2, 2), (1, 2), (2, 1)}
-    assert_eq(mod.is_order(u, r), False, "Non antisymétrique => pas ordre")
-    assert_raises(ValueError, mod.minimal_maximal_elements, u, r)
-
-def t_roy_warshall():
-    u = {1, 2, 3, 4}
-    r = {(1, 2), (2, 3), (3, 4)}
-    expected = {(1, 2), (2, 3), (3, 4), (1, 3), (2, 4), (1, 4)}
-    assert_eq(mod.transitive_closure(u, r), expected, "Fermeture transitive chaîne 1->2->3->4")
-    # Avec cycle
-    r_cyc = {(1, 2), (2, 1)}
-    assert_eq(mod.transitive_closure({1, 2}, r_cyc), {(1, 1), (1, 2), (2, 1), (2, 2)}, "Fermeture cycle 2")
 
 run_test("td5_ex1_equivalence", t_td5_ex1_equivalence)
 run_test("congruence_mod3", t_congruence_mod3)
 run_test("antidiagonal_trap", t_antidiagonal_trap)
+run_test("relation_matrix_and_composition", t_relation_matrix_and_composition)
+run_test("relation_power", t_relation_power)
 run_test("empty_and_identity", t_empty_and_identity)
-run_test("divisibility_order", t_divisibility_order)
-run_test("order_error_on_non_order", t_order_error)
-run_test("roy_warshall_transitive_closure", t_roy_warshall)
 """,
     "ex01": r"""
+def t_order_and_total():
+    u = {1, 2, 3, 4, 6, 12}
+    div = {(a, b) for a in u for b in u if b % a == 0}
+    assert_eq(mod.is_order(u, div), True, "Divisibilité est un ordre")
+    assert_eq(mod.is_total_order(u, div), False, "Divisibilité n'est pas total")
+
+    u_tot = {1, 2, 3, 4}
+    leq = {(a, b) for a in u_tot for b in u_tot if a <= b}
+    assert_eq(mod.is_order(u_tot, leq), True, "<= est un ordre")
+    assert_eq(mod.is_total_order(u_tot, leq), True, "<= est un ordre total")
+
+    non_order = {(1, 1), (2, 2), (1, 2), (2, 1)}
+    assert_eq(mod.is_order({1, 2}, non_order), False, "Non antisymétrique => pas ordre")
+    assert_eq(mod.is_total_order({1, 2}, non_order), False, "Pas ordre total")
+
+def t_bounds_extrema_and_maximal():
+    u = {1, 2, 3, 4, 6, 12}
+    div = {(a, b) for a in u for b in u if b % a == 0}
+    assert_eq(mod.upper_bounds(u, div, {2, 3}), {6, 12}, "Majorants de {2, 3}")
+    assert_eq(mod.lower_bounds(u, div, {2, 3}), {1}, "Minorants de {2, 3}")
+    assert_eq(mod.greatest_element(u, div, {2, 3}), None, "Pas de max pour {2, 3}")
+    assert_eq(mod.least_element(u, div, {2, 3}), None, "Pas de min pour {2, 3}")
+    assert_eq(mod.supremum(u, div, {2, 3}), 6, "sup({2, 3}) = ppcm = 6")
+    assert_eq(mod.infimum(u, div, {2, 3}), 1, "inf({2, 3}) = pgcd = 1")
+    assert_eq(mod.maximal_elements(u, div, {2, 3, 4, 6}), {4, 6}, "Maximaux de {2,3,4,6}")
+    assert_eq(mod.least_element(u, div, {2, 4, 6}), 2, "min({2, 4, 6}) = 2")
+    assert_eq(mod.greatest_element(u, div, {1, 2, 4}), 4, "max({1, 2, 4}) = 4")
+
+def t_hasse_diagram():
+    u = {1, 2, 3, 4, 6, 12}
+    div = {(a, b) for a in u for b in u if b % a == 0}
+    expected = {(1, 2), (1, 3), (2, 4), (2, 6), (3, 6), (4, 12), (6, 12)}
+    assert_eq(mod.hasse_diagram(u, div), expected, "Diagramme de Hasse diviseurs de 12")
+
+def t_is_lattice():
+    u12 = {1, 2, 3, 4, 6, 12}
+    div12 = {(a, b) for a in u12 for b in u12 if b % a == 0}
+    assert_eq(mod.is_lattice(u12, div12), True, "Diviseurs de 12 forment un treillis")
+
+    u_no1 = {2, 3, 4, 6, 12}
+    div_no1 = {(a, b) for a in u_no1 for b in u_no1 if b % a == 0}
+    assert_eq(mod.is_lattice(u_no1, div_no1), False, "Sans 1, {2, 3} n'a pas d'inf")
+
+    # Papillon: a < c, a < d, b < c, b < d (pas de sup pour {a, b})
+    u_pap = {"a", "b", "c", "d"}
+    r_pap = {(x, x) for x in u_pap} | {("a", "c"), ("a", "d"), ("b", "c"), ("b", "d")}
+    assert_eq(mod.is_lattice(u_pap, r_pap), False, "Papillon n'est pas un treillis")
+
+def t_order_errors():
+    u = {1, 2}
+    bad = {(1, 1), (2, 2), (1, 2), (2, 1)}
+    assert_raises(ValueError, mod.upper_bounds, u, bad, {1})
+    assert_raises(ValueError, mod.hasse_diagram, u, bad)
+    leq = {(1, 1), (2, 2), (1, 2)}
+    assert_raises(ValueError, mod.lower_bounds, u, leq, {1, 99})
+
+run_test("order_and_total", t_order_and_total)
+run_test("bounds_extrema_and_maximal", t_bounds_extrema_and_maximal)
+run_test("hasse_diagram", t_hasse_diagram)
+run_test("is_lattice", t_is_lattice)
+run_test("order_errors", t_order_errors)
+""",
+    "ex02": r"""
 def t_matrix_adj_roundtrip():
     mat = [
         [0, 1, 1, 0],
@@ -343,23 +404,22 @@ def t_matrix_adj_roundtrip():
     mat2 = mod.adj_list_to_matrix(adj, 4)
     assert_eq(mat2, mat, "adj_list_to_matrix")
 
-def t_degrees_and_handshaking_undirected():
+def t_degrees_and_handshaking():
     adj = {0: [1, 2], 1: [0, 2, 3], 2: [0, 1], 3: [1]}
     assert_eq(mod.degrees_undirected(adj), {0: 2, 1: 3, 2: 2, 3: 1}, "degrees_undirected")
     valid, s_deg, m = mod.verify_handshaking(adj, directed=False)
     assert_eq((valid, s_deg, m), (True, 8, 4), "handshaking non orienté")
 
-def t_in_out_degrees_and_handshaking_directed():
-    adj = {"a": ["b", "c"], "b": ["c"], "c": [], "d": ["a"]}
+    d_adj = {"a": ["b", "c"], "b": ["c"], "c": [], "d": ["a"]}
     assert_eq(
-        mod.in_out_degrees(adj),
+        mod.in_out_degrees(d_adj),
         {"a": (1, 2), "b": (1, 1), "c": (2, 0), "d": (0, 1)},
         "in_out_degrees",
     )
-    valid, s_out, m = mod.verify_handshaking(adj, directed=True)
-    assert_eq((valid, s_out, m), (True, 4, 4), "handshaking orienté")
+    valid2, s_out, m2 = mod.verify_handshaking(d_adj, directed=True)
+    assert_eq((valid2, s_out, m2), (True, 4, 4), "handshaking orienté")
 
-def t_is_simple_graph():
+def t_simple_regular_complete():
     simple = [[0, 1, 0], [1, 0, 1], [0, 1, 0]]
     loop = [[1, 1], [1, 0]]
     asymmetric = [[0, 1], [0, 0]]
@@ -369,7 +429,6 @@ def t_is_simple_graph():
     assert_eq(mod.is_simple_graph(asymmetric), False, "Matrice non symétrique")
     assert_eq(mod.is_simple_graph(multi), False, "Arête multiple")
 
-def t_regular_and_complete():
     c4 = {0: [1, 3], 1: [0, 2], 2: [1, 3], 3: [2, 0]}
     k4 = {i: [j for j in range(4) if j != i] for i in range(4)}
     star = {0: [1, 2, 3], 1: [0], 2: [0], 3: [0]}
@@ -379,64 +438,60 @@ def t_regular_and_complete():
     assert_eq(mod.is_complete(k4), True, "K4 est complet")
     assert_eq(mod.is_regular(star), (False, None), "Étoile non régulière")
 
-def t_transpose_graph():
-    adj = {0: [1, 2], 1: [2], 2: [], 3: [0]}
-    t = mod.transpose_graph(adj)
-    assert_eq(t, {0: [3], 1: [0], 2: [0, 1], 3: []}, "transpose_graph")
+def t_complement_and_induced():
+    c4 = {0: [1, 3], 1: [0, 2], 2: [1, 3], 3: [2, 0]}
+    comp = mod.complement_graph(c4)
+    assert_eq(comp, {0: [2], 1: [3], 2: [0], 3: [1]}, "Complémentaire de C4")
+
+    sub = mod.induced_subgraph(c4, {0, 1, 2})
+    assert_eq(
+        {k: sorted(v) for k, v in sub.items()},
+        {0: [1], 1: [0, 2], 2: [1]},
+        "Sous-graphe induit sur {0, 1, 2}",
+    )
+    assert_raises(ValueError, mod.induced_subgraph, c4, {0, 99})
+
+def t_matrix_power_and_connected():
+    # Triangle K3 : A^2 a 2 sur la diagonale et 1 hors diagonale
+    k3 = [[0, 1, 1], [1, 0, 1], [1, 1, 0]]
+    assert_eq(mod.matrix_power_walks(k3, 0), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], "A^0 = I_3")
+    assert_eq(mod.matrix_power_walks(k3, 2), [[2, 1, 1], [1, 2, 1], [1, 1, 2]], "A^2 pour K3")
+    assert_eq(mod.matrix_power_walks(k3, 3), [[2, 3, 3], [3, 2, 3], [3, 3, 2]], "A^3 pour K3")
+    assert_raises(ValueError, mod.matrix_power_walks, k3, -1)
+
+    p3 = [[0, 1, 0], [1, 0, 1], [0, 1, 0]]
+    disconn = [
+        [0, 1, 0, 0],
+        [1, 0, 0, 0],
+        [0, 0, 0, 1],
+        [0, 0, 1, 0],
+    ]
+    assert_eq(mod.is_connected_matrix(p3), True, "P3 connexe")
+    assert_eq(mod.is_connected_matrix(disconn), False, "2 arêtes disjointes non connexes")
+    assert_eq(mod.is_connected_matrix([[0]]), True, "1 sommet connexe")
 
 run_test("matrix_adj_roundtrip", t_matrix_adj_roundtrip)
-run_test("degrees_and_handshaking_undirected", t_degrees_and_handshaking_undirected)
-run_test("in_out_degrees_and_handshaking_directed", t_in_out_degrees_and_handshaking_directed)
-run_test("is_simple_graph", t_is_simple_graph)
-run_test("regular_and_complete", t_regular_and_complete)
-run_test("transpose_graph", t_transpose_graph)
+run_test("degrees_and_handshaking", t_degrees_and_handshaking)
+run_test("simple_regular_complete", t_simple_regular_complete)
+run_test("complement_and_induced", t_complement_and_induced)
+run_test("matrix_power_and_connected", t_matrix_power_and_connected)
 """,
-    "ex02": r"""
-def t_bfs_deterministic():
-    adj = {
-        "A": ["C", "B"],
-        "B": ["A", "D", "E"],
-        "C": ["A", "F"],
-        "D": ["B"],
-        "E": ["B", "F"],
-        "F": ["C", "E"],
-        "Z": [],
-    }
-    order, dist = mod.bfs(adj, "A")
-    assert_eq(order, ["A", "B", "C", "D", "E", "F"], "Ordre BFS lexicographique")
-    assert_eq(dist, {"A": 0, "B": 1, "C": 1, "D": 2, "E": 2, "F": 2}, "Distances BFS")
-
-def t_dfs_deterministic():
-    adj = {
-        "A": ["C", "B"],
-        "B": ["A", "E", "D"],
-        "C": ["A", "F"],
-        "D": ["B"],
-        "E": ["B", "F"],
-        "F": ["C", "E"],
-    }
-    order = mod.dfs(adj, "A")
-    assert_eq(order, ["A", "B", "D", "E", "F", "C"], "Ordre DFS lexicographique")
-
+    "ex03": r"""
 def t_connected_components():
     adj = {0: [1], 1: [0, 2], 2: [1], 3: [4], 4: [3], 5: []}
     comps = mod.connected_components(adj)
-    assert_eq({frozenset(c) for c in comps}, {frozenset({0,1,2}), frozenset({3,4}), frozenset({5})}, "Composantes connexes")
+    assert_eq(
+        {frozenset(c) for c in comps},
+        {frozenset({0, 1, 2}), frozenset({3, 4}), frozenset({5})},
+        "Composantes connexes",
+    )
 
-def t_cycle_undirected():
+def t_cycle_and_bipartite():
     tree = {0: [1, 2], 1: [0, 3], 2: [0], 3: [1]}
     cyclic = {0: [1, 2], 1: [0, 2], 2: [0, 1], 3: []}
     assert_eq(mod.has_cycle_undirected(tree), False, "Arbre sans cycle")
     assert_eq(mod.has_cycle_undirected(cyclic), True, "Triangle avec cycle")
 
-def t_cycle_directed():
-    dag = {0: [1, 2], 1: [3], 2: [3], 3: []}
-    cyc = {0: [1], 1: [2], 2: [0], 3: [1]}
-    assert_eq(mod.has_cycle_directed(dag), False, "DAG sans circuit")
-    assert_eq(mod.has_cycle_directed(cyc), True, "Graphe orienté avec circuit")
-
-def t_bipartite():
-    # K_{2,3} + sommet isolé
     bip = {0: [2, 3, 4], 1: [2, 3, 4], 2: [0, 1], 3: [0, 1], 4: [0, 1], 5: []}
     ok, col = mod.is_bipartite(bip)
     assert_eq(ok, True, "K_{2,3} est biparti")
@@ -445,33 +500,92 @@ def t_bipartite():
     for u, nbrs in bip.items():
         for v in nbrs:
             assert_true(col[u] != col[v], f"Conflit sur arête ({u}, {v})")
-    # C5 (cycle impair)
+
     c5 = {i: [(i - 1) % 5, (i + 1) % 5] for i in range(5)}
-    ok2, col2 = mod.is_bipartite(c5)
-    assert_eq((ok2, col2), (False, None), "C5 non biparti")
+    assert_eq(mod.is_bipartite(c5), (False, None), "C5 non biparti")
 
-run_test("bfs_deterministic", t_bfs_deterministic)
-run_test("dfs_deterministic", t_dfs_deterministic)
+def t_tree_and_forest():
+    tree = {0: [1, 2], 1: [0, 3], 2: [0], 3: [1]}
+    forest = {0: [1], 1: [0], 2: [3], 3: [2]}
+    cyc = {0: [1, 2], 1: [0, 2], 2: [0, 1]}
+    assert_eq(mod.is_tree(tree), True, "Arbre valide")
+    assert_eq(mod.is_forest(tree), True, "Un arbre est une forêt")
+    assert_eq(mod.is_tree(forest), False, "Forêt non connexe n'est pas un arbre")
+    assert_eq(mod.is_forest(forest), True, "Forêt sans cycle")
+    assert_eq(mod.is_tree(cyc), False, "Triangle n'est pas un arbre")
+    assert_eq(mod.is_forest(cyc), False, "Triangle n'est pas une forêt")
+    assert_eq(mod.is_tree({}), False, "Graphe vide n'est pas un arbre")
+
+def t_spanning_tree():
+    k4 = {i: [j for j in range(4) if j != i] for i in range(4)}
+    st = mod.spanning_tree(k4)
+    assert_eq(set(st.keys()), set(k4.keys()), "Mêmes sommets dans l'arbre couvrant")
+    edges = set()
+    for u, nbrs in st.items():
+        for v in nbrs:
+            assert_true(v in k4[u], f"Arête ({u}, {v}) absente du graphe d'origine")
+            assert_true(u in st[v], f"Arbre couvrant non symétrique sur ({u}, {v})")
+            edges.add((min(u, v), max(u, v)))
+    assert_eq(len(edges), 3, "Un arbre couvrant sur 4 sommets a 3 arêtes")
+    assert_eq(mod.is_tree(st), True, "Le résultat doit être un arbre")
+
+    disconn = {0: [1], 1: [0], 2: [3], 3: [2]}
+    assert_raises(ValueError, mod.spanning_tree, disconn)
+    assert_raises(ValueError, mod.spanning_tree, {})
+
+def t_eulerian_status():
+    two_tri = {0: [1, 2, 3, 4], 1: [0, 2], 2: [0, 1], 3: [0, 4], 4: [0, 3]}
+    house = {0: [1, 2], 1: [0, 2, 3], 2: [0, 1, 3], 3: [1, 2]}
+    k4 = {i: [j for j in range(4) if j != i] for i in range(4)}
+    disconn = {0: [1, 2], 1: [0, 2], 2: [0, 1], 3: [4, 5], 4: [3, 5], 5: [3, 4]}
+    assert_eq(mod.eulerian_status(two_tri), "cycle", "Cycle eulérien")
+    assert_eq(mod.eulerian_status(house), "path", "Chaîne eulérienne")
+    assert_eq(mod.eulerian_status(k4), "none", "K4 non eulérien")
+    assert_eq(mod.eulerian_status(disconn), "none", "Non connexe => none")
+
 run_test("connected_components", t_connected_components)
-run_test("cycle_undirected", t_cycle_undirected)
-run_test("cycle_directed", t_cycle_directed)
-run_test("is_bipartite", t_bipartite)
+run_test("cycle_and_bipartite", t_cycle_and_bipartite)
+run_test("tree_and_forest", t_tree_and_forest)
+run_test("spanning_tree", t_spanning_tree)
+run_test("eulerian_status", t_eulerian_status)
 """,
-    "ex03": r"""
-def t_kahn_dag():
-    adj = {
-        "A": ["C", "D"],
-        "B": ["D"],
-        "C": ["E"],
-        "D": ["E"],
-        "E": [],
-    }
-    order = mod.kahn_topological_sort(adj)
-    assert_eq(order, ["A", "B", "C", "D", "E"], "Tri topologique Kahn déterministe")
+    "ex04": r"""
+def t_sources_and_sinks():
+    adj = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": [], "Z": []}
+    sources, sinks = mod.sources_and_sinks(adj)
+    assert_eq(sources, {"A", "Z"}, "Sources attendues")
+    assert_eq(sinks, {"D", "Z"}, "Puits attendus")
 
-def t_kahn_cycle():
-    adj = {0: [1], 1: [2], 2: [1]}
-    assert_eq(mod.kahn_topological_sort(adj), None, "Kahn renvoie None sur circuit")
+def t_underlying_undirected():
+    adj = {0: [1, 2], 1: [0], 2: [2], 3: []}
+    und = mod.underlying_undirected(adj)
+    assert_eq(
+        und,
+        {0: [1, 2], 1: [0], 2: [0], 3: []},
+        "Graphe non orienté sous-jacent simple",
+    )
+
+def t_has_cycle_directed():
+    dag = {0: [1, 2], 1: [3], 2: [3], 3: []}
+    cyc = {0: [1], 1: [2], 2: [0], 3: [1]}
+    loop = {0: [0], 1: []}
+    assert_eq(mod.has_cycle_directed(dag), False, "DAG sans circuit")
+    assert_eq(mod.has_cycle_directed(cyc), True, "Circuit détecté")
+    assert_eq(mod.has_cycle_directed(loop), True, "Boucle = circuit de longueur 1")
+
+def t_topological_sort():
+    adj = {"A": ["C", "D"], "B": ["D"], "C": ["E"], "D": ["E"], "E": []}
+    order = mod.topological_sort(adj)
+    assert_true(order is not None, "DAG possède un tri topologique")
+    assert_eq(len(order), len(adj), "Tous les sommets présents")
+    assert_eq(set(order), set(adj.keys()), "Permutation exacte des sommets")
+    pos = {v: i for i, v in enumerate(order)}
+    for u, nbrs in adj.items():
+        for v in nbrs:
+            assert_true(pos[u] < pos[v], f"Arc ({u}, {v}) violé dans {order}")
+
+    cyc = {0: [1], 1: [2], 2: [1]}
+    assert_eq(mod.topological_sort(cyc), None, "Circuit => None")
 
 def t_scc_classic():
     adj = {
@@ -487,190 +601,78 @@ def t_scc_classic():
     expected = {frozenset({0, 1, 2}), frozenset({3, 4, 5}), frozenset({6})}
     assert_eq({frozenset(c) for c in sccs}, expected, "CFC classiques")
 
-def t_condensation_graph():
-    adj = {
-        0: [1],
-        1: [2],
-        2: [0, 3],
-        3: [4],
-        4: [5],
-        5: [3],
-        6: [5],
-    }
-    comps, dag = mod.condensation_graph(adj)
-    expected_comps = {frozenset({0, 1, 2}), frozenset({3, 4, 5}), frozenset({6})}
-    assert_eq(set(comps), expected_comps, "Composantes du graphe condensé")
-    idx = {c: i for i, c in enumerate(comps)}
-    c012 = idx[frozenset({0, 1, 2})]
-    c345 = idx[frozenset({3, 4, 5})]
-    c6 = idx[frozenset({6})]
-    assert_eq(dag[c012], {c345}, "Arc {0,1,2} -> {3,4,5}")
-    assert_eq(dag[c345], set(), "{3,4,5} est un puits")
-    assert_eq(dag[c6], {c345}, "Arc {6} -> {3,4,5}")
-    # Le graphe condensé doit être un DAG (Kahn != None)
-    dag_list = {k: list(v) for k, v in dag.items()}
-    assert_true(mod.kahn_topological_sort(dag_list) is not None, "Condensé est acyclique")
-
-run_test("kahn_dag", t_kahn_dag)
-run_test("kahn_cycle", t_kahn_cycle)
+run_test("sources_and_sinks", t_sources_and_sinks)
+run_test("underlying_undirected", t_underlying_undirected)
+run_test("has_cycle_directed", t_has_cycle_directed)
+run_test("topological_sort", t_topological_sort)
 run_test("scc_classic", t_scc_classic)
-run_test("condensation_graph", t_condensation_graph)
-""",
-    "ex04": r"""
-import math
-
-def t_dijkstra_and_path():
-    adj = {
-        "A": [("B", 4), ("C", 1)],
-        "B": [("E", 4)],
-        "C": [("B", 2), ("D", 4)],
-        "D": [("E", 4)],
-        "E": [],
-        "Z": [],
-    }
-    dist, pred = mod.dijkstra(adj, "A")
-    assert_eq(dist["A"], 0, "dist A")
-    assert_eq(dist["C"], 1, "dist C")
-    assert_eq(dist["B"], 3, "dist B")
-    assert_eq(dist["D"], 5, "dist D")
-    assert_eq(dist["E"], 7, "dist E")
-    assert_true(math.isinf(dist["Z"]), "Z inaccessible -> inf")
-    assert_eq(mod.reconstruct_path(pred, "A", "E"), ["A", "C", "B", "E"], "Chemin A->E")
-    assert_eq(mod.reconstruct_path(pred, "A", "Z"), None, "Chemin A->Z None")
-
-def t_dijkstra_negative_raises():
-    adj = {"A": [("B", -1)], "B": []}
-    assert_raises(ValueError, mod.dijkstra, adj, "A")
-
-def t_bellman_ford_negative_edges():
-    adj = {
-        "S": [("A", 4), ("B", 5)],
-        "A": [("C", 3)],
-        "B": [("A", -2)],
-        "C": [],
-    }
-    res = mod.bellman_ford(adj, "S")
-    assert_true(res is not None, "Pas de cycle absorbant")
-    dist, pred = res
-    assert_eq(dist, {"S": 0, "A": 3, "B": 5, "C": 6}, "Distances Bellman-Ford")
-    assert_eq(mod.reconstruct_path(pred, "S", "C"), ["S", "B", "A", "C"], "Chemin S->C")
-
-def t_bellman_ford_negative_cycle():
-    adj = {
-        "S": [("A", 1)],
-        "A": [("B", 2)],
-        "B": [("C", -5)],
-        "C": [("A", 1)],
-    }
-    assert_eq(mod.bellman_ford(adj, "S"), None, "Cycle absorbant détecté")
-
-def t_kruskal_mst():
-    vertices = ["A", "B", "C", "D", "E"]
-    edges = [
-        ("A", "B", 2),
-        ("A", "C", 3),
-        ("B", "C", 1),
-        ("B", "D", 4),
-        ("C", "D", 5),
-        ("C", "E", 6),
-        ("D", "E", 2),
-    ]
-    mst_edges, total = mod.kruskal_mst(vertices, edges)
-    assert_eq(len(mst_edges), 4, "ACM sur 5 sommets a 4 arêtes")
-    assert_eq(total, 9, "Poids total ACM = 1 + 2 + 4 + 2 = 9")
-    # Vérifier acyclicité & connexité de l'ACM
-    parent = {v: v for v in vertices}
-    def find(x):
-        while parent[x] != x:
-            x = parent[x]
-        return x
-    for u, v, w in mst_edges:
-        ru, rv = find(u), find(v)
-        assert_true(ru != rv, "L'ACM ne doit pas contenir de cycle")
-        parent[ru] = rv
-    assert_eq(len({find(v) for v in vertices}), 1, "L'ACM doit être connexe")
-
-run_test("dijkstra_and_path", t_dijkstra_and_path)
-run_test("dijkstra_negative_raises", t_dijkstra_negative_raises)
-run_test("bellman_ford_negative_edges", t_bellman_ford_negative_edges)
-run_test("bellman_ford_negative_cycle", t_bellman_ford_negative_cycle)
-run_test("kruskal_mst", t_kruskal_mst)
 """,
     "ex05": r"""
-from collections import Counter
-
-def _verify_euler_walk(adj, walk, expect_cycle):
-    edges = Counter()
-    for u, nbrs in adj.items():
-        for v in nbrs:
-            if (u, v) <= (v, u):
-                edges[(u, v)] += 1
-    m = sum(edges.values())
-    assert_true(walk is not None, "Hierholzer ne doit pas renvoyer None")
-    assert_eq(len(walk), m + 1, f"Longueur marche attendue {m+1}")
-    used = Counter()
-    for a, b in zip(walk, walk[1:]):
-        key = (a, b) if (a, b) <= (b, a) else (b, a)
-        used[key] += 1
-    assert_eq(used, edges, "Chaque arête doit être parcourue exactement une fois")
-    if expect_cycle and m > 0:
-        assert_eq(walk[0], walk[-1], "Cycle eulérien doit revenir au départ")
-
-def t_euler_cycle():
-    # Octaèdre / 2 triangles partageant un sommet
+def t_arborescence_valid():
     adj = {
-        0: [1, 2, 3, 4],
-        1: [0, 2],
-        2: [0, 1],
-        3: [0, 4],
-        4: [0, 3],
+        "r": ["a", "b"],
+        "a": ["c", "d"],
+        "b": ["e"],
+        "c": [],
+        "d": [],
+        "e": [],
     }
-    assert_eq(mod.eulerian_status(adj), "cycle", "Statut cycle eulérien")
-    walk = mod.hierholzer(adj)
-    _verify_euler_walk(adj, walk, expect_cycle=True)
+    assert_eq(mod.is_arborescence(adj), True, "Arborescence valide")
+    assert_eq(mod.arborescence_root(adj), "r", "Racine = r")
+    assert_eq(mod.arborescence_leaves(adj), {"c", "d", "e"}, "Feuilles")
+    assert_eq(
+        mod.arborescence_depths(adj),
+        {"r": 0, "a": 1, "b": 1, "c": 2, "d": 2, "e": 2},
+        "Profondeurs",
+    )
+    sub = mod.sub_arborescence(adj, "a")
+    assert_eq(
+        {k: sorted(v) for k, v in sub.items()},
+        {"a": ["c", "d"], "c": [], "d": []},
+        "Sous-arborescence enracinée en a",
+    )
+    assert_raises(ValueError, mod.sub_arborescence, adj, "z")
 
-def t_euler_path():
-    # Maison (K4 sans une arête + toit) -> 2 sommets de degré impair
-    adj = {
-        0: [1, 2],
-        1: [0, 2, 3],
-        2: [0, 1, 3],
-        3: [1, 2],
-    }
-    assert_eq(mod.eulerian_status(adj), "path", "Statut chaîne eulérienne")
-    walk = mod.hierholzer(adj)
-    _verify_euler_walk(adj, walk, expect_cycle=False)
+def t_arborescence_invalid():
+    # Diamant : sommet 3 a d^- = 2
+    diamond = {0: [1, 2], 1: [3], 2: [3], 3: []}
+    # 2 racines
+    forest = {0: [1], 1: [], 2: [3], 3: []}
+    # Cycle + racine isolée
+    cycle_comp = {0: [], 1: [2], 2: [1]}
+    assert_eq(mod.is_arborescence(diamond), False, "Diamant n'est pas une arborescence")
+    assert_eq(mod.is_arborescence(forest), False, "Forêt orientée n'est pas une arborescence")
+    assert_eq(mod.is_arborescence(cycle_comp), False, "Composante cyclique inaccessible")
+    assert_eq(mod.is_arborescence({}), False, "Graphe vide")
+    assert_eq(mod.arborescence_root(diamond), None, "Pas de racine pour diamant")
+    assert_raises(ValueError, mod.arborescence_leaves, diamond)
+    assert_raises(ValueError, mod.arborescence_depths, forest)
+    assert_raises(ValueError, mod.sub_arborescence, diamond, 0)
 
-def t_euler_none_k4():
-    k4 = {i: [j for j in range(4) if j != i] for i in range(4)}
-    assert_eq(mod.eulerian_status(k4), "none", "K4 n'est pas eulérien (4 sommets impairs)")
-    assert_eq(mod.hierholzer(k4), None, "Hierholzer renvoie None sur K4")
+def t_valid_eulerian_trail():
+    house = {0: [1, 2], 1: [0, 2, 3], 2: [0, 1, 3], 3: [1, 2]}
+    # 5 arêtes: (0,1), (0,2), (1,2), (1,3), (2,3) -> degrés 2,3,3,2
+    assert_eq(mod.is_valid_eulerian_trail(house, [1, 0, 2, 1, 3, 2]), True, "Chaîne valide")
+    assert_eq(mod.is_valid_eulerian_trail(house, [1, 0, 2, 3]), False, "Arêtes manquantes")
+    assert_eq(mod.is_valid_eulerian_trail(house, [1, 0, 2, 1, 0, 2]), False, "Arête répétée")
+    assert_eq(mod.is_valid_eulerian_trail(house, [0, 3, 1, 2, 0, 1]), False, "Arête inexistante")
 
-def t_euler_disconnected():
-    adj = {0: [1, 2], 1: [0, 2], 2: [0, 1], 3: [4, 5], 4: [3, 5], 5: [3, 4]}
-    assert_eq(mod.eulerian_status(adj), "none", "2 triangles disjoints => non eulérien")
-    assert_eq(mod.hierholzer(adj), None, "Hierholzer None si non connexe")
+    tri = {0: [1, 2], 1: [0, 2], 2: [0, 1]}
+    assert_eq(mod.is_valid_eulerian_trail(tri, [0, 1, 2, 0]), True, "Cycle eulérien valide")
 
-def t_welsh_powell():
-    # Graphe de Petersen / C5 + K4
-    c5 = {i: [(i - 1) % 5, (i + 1) % 5] for i in range(5)}
-    col = mod.welsh_powell_coloring(c5)
-    assert_eq(mod.is_valid_coloring(c5, col), True, "Coloration valide sur C5")
-    assert_eq(len(set(col.values())), 3, "C5 nécessite 3 couleurs")
+def t_valid_hamiltonian_cycle():
+    c4 = {0: [1, 3], 1: [0, 2], 2: [1, 3], 3: [2, 0]}
+    assert_eq(mod.is_valid_hamiltonian_cycle(c4, [0, 1, 2, 3, 0]), True, "Cycle hamiltonien C4")
+    assert_eq(mod.is_valid_hamiltonian_cycle(c4, [0, 1, 2, 3]), False, "Non fermé")
+    assert_eq(mod.is_valid_hamiltonian_cycle(c4, [0, 1, 2, 0]), False, "Sommet 3 manquant")
+    assert_eq(mod.is_valid_hamiltonian_cycle(c4, [0, 2, 1, 3, 0]), False, "Arête (0,2) absente")
+    k2 = {0: [1], 1: [0]}
+    assert_eq(mod.is_valid_hamiltonian_cycle(k2, [0, 1, 0]), False, "K2 (n < 3) sans cycle ham.")
 
-    k4 = {i: [j for j in range(4) if j != i] for i in range(4)}
-    col_k4 = mod.welsh_powell_coloring(k4)
-    assert_eq(mod.is_valid_coloring(k4, col_k4), True, "Coloration valide sur K4")
-    assert_eq(len(set(col_k4.values())), 4, "K4 nécessite 4 couleurs")
-
-    bad = {0: 0, 1: 0, 2: 1, 3: 2}
-    assert_eq(mod.is_valid_coloring(k4, bad), False, "Coloration invalide détectée")
-
-run_test("euler_cycle", t_euler_cycle)
-run_test("euler_path", t_euler_path)
-run_test("euler_none_k4", t_euler_none_k4)
-run_test("euler_disconnected", t_euler_disconnected)
-run_test("welsh_powell_coloring", t_welsh_powell)
+run_test("arborescence_valid", t_arborescence_valid)
+run_test("arborescence_invalid", t_arborescence_invalid)
+run_test("valid_eulerian_trail", t_valid_eulerian_trail)
+run_test("valid_hamiltonian_cycle", t_valid_hamiltonian_cycle)
 """,
 }
 
@@ -816,9 +818,10 @@ def get_module_spec() -> ModuleSpec:
         xp=1200,
         prerequisites=[],
         description=(
-            "Relations binaires (équivalence, ordre, Roy-Warshall), représentations "
-            "et degrés, parcours BFS/DFS, DAG & CFC, plus courts chemins (Dijkstra, "
-            "Bellman-Ford), ACM (Kruskal) et bonus eulérien/coloration."
+            "Relations binaires (composition, puissances, équivalence), relations "
+            "d'ordre (bornes, Hasse, treillis), représentations et puissances de "
+            "matrices, connexité/biparti/arbres/Euler, graphes orientés (tri "
+            "topologique, CFC) et bonus arborescences & validation eulérien/hamiltonien."
         ),
         exercises=EXERCISES,
         grade_exercise=grade_exercise,

@@ -1,4 +1,4 @@
-"""Ring 04 - ex00: Couche Physique - Debits, Nyquist, Shannon & Latences."""
+"""Ring 04 - ex00: Couche Physique - Nyquist, Shannon, Bauds & Latences."""
 
 from __future__ import annotations
 
@@ -32,6 +32,22 @@ def shannon_capacity(bandwidth_hz: float, snr_db: float) -> float:
     raise NotImplementedError("TODO")
 
 
+def modulation_rate(bitrate_bps: float, levels: int) -> float:
+    """Rapidite de modulation R = D / log2(V) en bauds (TD2 Ex. 2-5).
+
+    Leve ValueError si bitrate_bps < 0 ou levels < 2.
+    """
+    raise NotImplementedError("TODO")
+
+
+def bitrate_from_bauds(bauds: float, levels: int) -> float:
+    """Debit binaire D = R * log2(V) en bit/s a partir de la rapidite en bauds (TD2 Ex. 2-5).
+
+    Leve ValueError si bauds < 0 ou levels < 2.
+    """
+    raise NotImplementedError("TODO")
+
+
 def transmission_time(frame_bits: int, bitrate_bps: float) -> float:
     """Temps de transmission (emission) T_trans = L / D en secondes.
 
@@ -55,12 +71,4 @@ def total_delivery_time(
     speed_mps: float,
 ) -> float:
     """Temps total d'acheminement d'une trame : T_trans + T_prop (en secondes)."""
-    raise NotImplementedError("TODO")
-
-
-def bandwidth_delay_product(bitrate_bps: float, rtt_s: float) -> float:
-    """Produit delai-bande passante (BDP) = D * RTT en bits (quantite de donnees en vol).
-
-    Leve ValueError si bitrate_bps < 0 ou rtt_s < 0.
-    """
     raise NotImplementedError("TODO")

@@ -1,27 +1,13 @@
-"""Rush 00 — Exercise 00: Scientific Vocabulary, False Friends & Academic Connectors.
+"""Rush 00 — Exercise 00: Course Vocabulary, Phrasal Verbs, Connectors & Grammar.
 
 Replace every "TODO" marker with the exact English word or phrase from your
-L2 Scientific English course (ang.html & fiche.html).
+L2 Scientific English course (ang.html, fiche.html, Brochure L2 pp. 8-9, 21-22, 25).
 See ../subject.md for the full instructions and word bank.
 """
 
 
-def fix_false_friends() -> dict[str, str]:
-    """Return the exact English word for each French-English false friend trap."""
-    return {
-        "actuellement": "TODO",
-        "en_fait": "TODO",
-        "finalement": "TODO",
-        "eventuellement": "TODO",
-        "librairie": "TODO",
-        "bibliotheque": "TODO",
-        "donnee_singulier": "TODO",
-        "raisonnable": "TODO",
-    }
-
-
 def match_course_vocab() -> dict[str, str]:
-    """Match each course term (Light Pollution, Peptides, Phrasal Verbs p.22)
+    """Match each course term (Light Pollution, Peptides, Phrasal Verbs p. 22)
     to its synonym from the Word Bank in subject.md.
 
     Word Bank:
@@ -68,4 +54,24 @@ def grammar_drills() -> dict[str, str]:
         "tense_since_2012": "TODO",
         # "The management (commission) an audit in 2010." -> verb phrase only
         "tense_in_2010": "TODO",
+    }
+
+
+def already_still_yet_and_contrast() -> dict[str, str]:
+    """Complete Brochure L2 pp. 8-9 & 21/25 drills on already/still/yet
+    and despite / in spite of / although / even though.
+    """
+    return {
+        # "The manager has been here for a while. He is ___ waiting in the hall."
+        "ongoing_situation": "TODO",
+        # "Is the meeting ___ finished? It was quick."
+        "earlier_than_expected": "TODO",
+        # "I don't think our clients have arrived ___, but they should be here shortly."
+        "not_up_to_now": "TODO",
+        # "___ being promoted, he will not get a higher salary."
+        "contrast_plus_gerund": "TODO",
+        # "___ the promises, gerontologists fear it could do more harm than good."
+        "contrast_plus_noun": "TODO",
+        # "___ he was extremely intelligent, he had trouble explaining his ideas."
+        "contrast_plus_clause": "TODO",
     }

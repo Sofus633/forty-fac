@@ -1,4 +1,4 @@
-"""Ring 03 - ex03: Arithmetique modulaire (Euclide etendu, exp. rapide, CRT, Euler)."""
+"""Ring 03 - ex03: Arithmetique modulaire CCC (Euclide, PPCM, facteurs, Fermat)."""
 
 from __future__ import annotations
 
@@ -25,19 +25,38 @@ def mod_pow(base: int, exp: int, mod: int) -> int:
     raise NotImplementedError("TODO")
 
 
-def crt(remainders: list[int], moduli: list[int]) -> tuple[int, int]:
-    """Theoreme des restes chinois pour des modules deux a deux premiers entre eux.
+def lcm(a: int, b: int) -> int:
+    """Plus petit commun multiple de a et b (>= 0). Retourne 0 si a == 0 ou b == 0."""
+    raise NotImplementedError("TODO")
 
-    Retourne (x, M) avec M = produit(moduli), 0 <= x < M et x % m_i == r_i % m_i.
-    Leve ValueError si les listes sont vides, de tailles differentes, ou si les modules
-    ne sont pas strictement positifs et deux a deux premiers entre eux.
+
+def carmichael_lambda(p: int, q: int) -> int:
+    """Fonction de Carmichael lambda(p * q) = lcm(p - 1, q - 1) pour p, q >= 2.
+
+    Leve ValueError si p < 2 ou q < 2.
     """
     raise NotImplementedError("TODO")
 
 
-def euler_phi(n: int) -> int:
-    """Indicatrice d'Euler phi(n) pour n >= 1.
+def prime_factors(n: int) -> dict[int, int]:
+    """Decomposition en facteurs premiers de n >= 1 sous forme {premier: exposant}.
 
-    Leve ValueError si n <= 0.
+    Retourne {} pour n == 1. Leve ValueError si n <= 0.
+    """
+    raise NotImplementedError("TODO")
+
+
+def solve_linear_congruence(a: int, b: int, n: int) -> int:
+    """Resout ax = b (mod n) et retourne l'unique solution x dans [0, n - 1].
+
+    Leve ValueError si n <= 1 ou si gcd(a, n) != 1.
+    """
+    raise NotImplementedError("TODO")
+
+
+def mod_inv_fermat(a: int, p: int) -> int:
+    """Inverse de a modulo p premier via le petit theoreme de Fermat : a^(p-2) mod p.
+
+    Utilise mod_pow (sans pow a 3 arguments). Leve ValueError si p < 2 ou a % p == 0.
     """
     raise NotImplementedError("TODO")

@@ -7,7 +7,7 @@ MODULE = ring04_reseaux
 all: check
 
 check:
-	$(PYTHON) -m py_compile ex00/physique.py ex01/codage_ligne.py ex02/liaison.py ex03/mac_layer.py ex04/ethernet_ip.py ex05/switch_sim.py
+	$(PYTHON) -m py_compile ex00/physique.py ex01/codage_ligne.py ex02/liaison.py ex03/routage.py ex04/transport_frag.py ex05/http_morpion.py
 	@echo "Syntax check OK for $(MODULE)."
 
 test:

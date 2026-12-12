@@ -1,23 +1,30 @@
 package ex01;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Predicate;
 
 public final class CollectionUtils {
     private CollectionUtils() {
     }
 
-    public static <T> void copier(List<? extends T> source, List<? super T> destination) {
+    public static <T> Optional<T> premier(List<T> liste) {
         throw new UnsupportedOperationException("TODO");
     }
 
-    public static <T extends Comparable<? super T>> Optional<T> maximum(
-            List<? extends T> elements) {
+    public static <T extends Comparable<T>> Optional<T> maximum(List<T> elements) {
         throw new UnsupportedOperationException("TODO");
     }
 
-    public static <T> List<T> filtrer(List<? extends T> source, Predicate<? super T> predicat) {
+    public static <T extends Comparable<T>> Optional<T> minimum(List<T> elements) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    public static double sommeNombres(List<? extends Number> valeurs) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    public static <T> Comparator<Boite<T>> parPoidsDecroissant() {
         throw new UnsupportedOperationException("TODO");
     }
 }

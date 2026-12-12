@@ -3,6 +3,7 @@
 Grounded directly in:
 - fac_cmtm/fiches-revision/rattrapage/src/ang.html
 - fac_cmtm/fiches-revision/anglais/fiche.html
+- Brochure L2 pp. 8-9, 21-25, 28-33 & Grille évaluation oral.pdf
 """
 
 from __future__ import annotations
@@ -29,38 +30,38 @@ RESULT_MARKER = "__RUSH00_RESULT_JSON__:"
 EXERCISES: list[ExerciseSpec] = [
     ExerciseSpec(
         ex_id="ex00",
-        title="Scientific Vocabulary, False Friends & Academic Connectors",
+        title="Course Vocabulary, Phrasal Verbs, Connectors & Grammar",
         files=["ex00/vocab_drill.py"],
         points=50,
         is_bonus=False,
         hints=[
-            "Review fac_cmtm/fiches-revision/rattrapage/src/ang.html (Peptides, Light Pollution, Phrasal Verbs p.22, Grammaire en contexte) and fiche.html (Mots de liaison).",
-            "Watch out for classic French-English traps: 'actually' = en fait (NOT actuellement), 'eventually' = finalement (NOT éventuellement), 'bring about' = cause (NOT bring out), and 'since' = starting point vs 'for' = duration.",
-            "In grammar_drills(), passive voice follows BE (in the right tense) + past participle (e.g., 'Human trials were carried out.'), present perfect goes with 'since 2012', and past simple goes with a finished past date like 'in 2010'.",
+            "Review ang.html (Peptides, Light Pollution, Phrasal Verbs p. 22, Grammaire en contexte) and fiche.html (Mots de liaison).",
+            "Watch out for course traps: 'bring about' = cause (NOT bring out), 'since' = starting point vs 'for' = duration, 'during' + noun vs 'while' + clause.",
+            "From Brochure L2 pp. 8-9 & 21/25: use 'still' (ongoing), 'already' (earlier than expected), 'yet' (negative/question up to now); 'despite'/'in spite of' + noun/-ing vs 'although'/'even though' + subject + verb.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex01",
-        title="Scientific Abstract & Data Description Analyzer",
-        files=["ex01/abstract_builder.py"],
+        title="Countable/Uncountable, Double Comparatives & Units 1-2 Comprehension",
+        files=["ex01/grammar_comprehension.py"],
         points=50,
         is_bonus=False,
         hints=[
-            "For classify_imrad(), lowercase the sentence and match academic cue phrases in priority order (Objective/Conclusion/Methodology/Results/Background) — e.g. 'the aim of' -> Objective, 'were carried out' -> Methodology, '%' or 'rose by' -> Results.",
-            "For analyze_trend(), raise ValueError when len(values) < 2; check plateau first (span <= 0.02 * max(abs(values[0]), 1.0)), then fluctuate (both positive and negative steps), then monotonic increase or decrease.",
-            "For describe_trend(), call analyze_trend(values) and format a full English sentence starting with a capital letter, ending with '.', naming the metric, start_year, end_year, intensity, direction, and key numbers.",
+            "For classify_countability(), normalize with .strip().lower() and check the Brochure L2 p. 9 sets (uncountable: information, evidence, research, equipment, advice, progress, data, science, pressure, work; countable: study, experiment, trial, device, species, drug, rate, account, peptide, mirror); raise ValueError on empty or unknown nouns.",
+            "For build_double_comparative(), handle irregulars (good->better, bad->worse, much/many->more, little->less, far->farther), short adjectives (-er, -e, CVC doubling like hot->hotter, -y->-ier), and long adjectives (more <adj>), formatted as 'The <comp1>, the <comp2>'.",
+            "For units_comprehension(), check ang.html sections 2-4: Peptides (short-chain amino acids, Frances Kelsey, thalidomide) and Light Pollution (2.2%, 16 countries, LEDs worsen it -> false, Rjukan 6 months, passive voice BE + past participle).",
         ],
     ),
     ExerciseSpec(
         ex_id="ex02",
-        title="Oral Presentation Pitch Validator (Bonus)",
+        title="L2 Zoom Oral Pitch Validator & Official /20 Rubric (Bonus)",
         files=["ex02/oral_pitch.py"],
         points=25,
         is_bonus=True,
         hints=[
-            "Check fac_cmtm/fiches-revision/anglais/fiche.html (Brochure L2 pp. 28-33): include greeting/hook, aim, structured body, conclusion, Q&A invitation, and at least 3 signposting sentences — and never pick a forbidden 'space' video from p.28!",
-            "Avoid informal contractions (don't, it's, can't, I'm, gonna...) and Frenchisms (informations, evidences, make a research, to resume...) in both your own pitch and your validate_pitch() checks.",
-            "Keep word_count between 80 and 450 words across hook, problem, method, key_finding, takeaway, and signposting, and include at least 2 signposting cues from fiche.html plus 1 academic connector (however, moreover, therefore, whereas, in order to...).",
+            "Check fiche.html & Brochure L2 pp. 28-33: include greeting/hook, aim, structured body, conclusion, Q&A invitation, and at least 3 signposting sentences — and never pick a forbidden 'space' video from p. 28!",
+            "Spoken contractions (I'm, we'll, it's, let's) ARE allowed and encouraged in the oral pitch; focus on rejecting uncountable-noun plural traps (informations, evidences, equipments, researches, advices), missing connectors/signposting, and word count outside 80-450.",
+            "For score_oral_rubric(), enforce exact Grille evaluation oral.pdf bounds: presentation [0, 6], pronunciation [0, 3], proficiency [0, 9], interaction [0, 2]; raise ValueError if out of bounds and return total, max=20, passed (total >= 10.0), and breakdown.",
         ],
     ),
 ]
@@ -139,54 +140,99 @@ def run(filepath):
     mod = load_student_module(filepath)
     tests = []
 
-    # 1. False friends (12 pts)
-    ff_expected = {
-        "actuellement": ({"currently"}, "'actuellement' = 'currently' (NOT 'actually', which means 'en fait')."),
-        "en_fait": ({"actually"}, "'en fait' = 'actually' (classic French-English false friend)."),
-        "finalement": ({"eventually"}, "'finalement / à terme' = 'eventually' (NOT 'éventuellement')."),
-        "eventuellement": ({"possibly"}, "'éventuellement' = 'possibly' (NOT 'eventually')."),
-        "librairie": ({"bookshop", "bookstore"}, "'librairie' = 'bookshop' or 'bookstore' ('library' means bibliothèque)."),
-        "bibliotheque": ({"library"}, "'bibliothèque' = 'library' (false friend of 'librairie')."),
-        "donnee_singulier": ({"datum"}, "Singular of 'data' in scientific English is 'datum'."),
-        "raisonnable": ({"sensible"}, "'raisonnable / sensé' = 'sensible' ('sensitive' means sensible/réactif)."),
-    }
-
-    # 2. Course vocabulary & phrasal verbs p.22 (14 pts)
+    # 1. Course vocabulary & phrasal verbs p. 22 (14 pts)
     vocab_expected = {
-        "impairing": ({"hindering"}, "From ang.html (Light Pollution): 'impairing' = 'hindering' (gêner)."),
-        "adversely": ({"detrimentally"}, "From ang.html (Light Pollution): 'adversely' = 'detrimentally' (de façon néfaste)."),
-        "to_mitigate_the_impact": ({"to reduce the effects", "reduce the effects"}, "From ang.html: 'to mitigate the impact' = 'to reduce the effects'."),
-        "to_interfere_with": ({"to disrupt", "disrupt"}, "From ang.html: 'to interfere with' = 'to disrupt'."),
-        "bring_about": ({"cause", "to cause"}, "Watch the trap in ang.html p.22: 'bring about' = 'cause' (NOT 'bring out')."),
-        "carry_out": ({"perform", "to perform"}, "From ang.html p.22: 'carry out' = 'perform' (e.g., carry out human trials)."),
-        "come_up_with": ({"invent", "to invent"}, "From ang.html p.22 & fiche.html: 'come up with' = 'invent'."),
-        "wipe_out": ({"eradicate", "to eradicate"}, "From ang.html p.22: 'wipe out' = 'eradicate'."),
-        "run_out": ({"be depleted", "to be depleted"}, "From ang.html p.22: 'run out' = 'be depleted'."),
-        "a_cautionary_tale": ({"a warning story", "warning story"}, "From ang.html (Peptides/FDA): 'a cautionary tale' = 'a warning story'."),
+        "impairing": (
+            {"hindering"},
+            "From ang.html (Light Pollution): 'impairing' = 'hindering' (gêner).",
+        ),
+        "adversely": (
+            {"detrimentally"},
+            "From ang.html (Light Pollution): 'adversely' = 'detrimentally'.",
+        ),
+        "to_mitigate_the_impact": (
+            {"to reduce the effects", "reduce the effects"},
+            "From ang.html: 'to mitigate the impact' = 'to reduce the effects'.",
+        ),
+        "to_interfere_with": (
+            {"to disrupt", "disrupt"},
+            "From ang.html: 'to interfere with' = 'to disrupt'.",
+        ),
+        "bring_about": (
+            {"cause", "to cause"},
+            "Watch the ang.html p. 22 trap: 'bring about' = 'cause' (NOT 'bring out').",
+        ),
+        "carry_out": (
+            {"perform", "to perform"},
+            "From ang.html p. 22: 'carry out' = 'perform' (e.g. carry out human trials).",
+        ),
+        "come_up_with": (
+            {"invent", "to invent"},
+            "From ang.html p. 22 & fiche.html: 'come up with' = 'invent'.",
+        ),
+        "wipe_out": (
+            {"eradicate", "to eradicate"},
+            "From ang.html p. 22: 'wipe out' = 'eradicate'.",
+        ),
+        "run_out": (
+            {"be depleted", "to be depleted"},
+            "From ang.html p. 22: 'run out' = 'be depleted'.",
+        ),
+        "a_cautionary_tale": (
+            {"a warning story", "warning story"},
+            "From ang.html (Peptides/FDA): 'a cautionary tale' = 'a warning story'.",
+        ),
     }
 
-    # 3. Academic connectors & time prepositions (14 pts)
+    # 2. Academic connectors & time prepositions (14 pts)
     conn_expected = {
-        "contrast_concession": ({"however"}, "Use 'however' for contrast/concession (fiche.html: Mots de liaison)."),
-        "addition": ({"moreover"}, "Use 'moreover' to add a supporting argument (fiche.html: Mots de liaison)."),
-        "consequence": ({"therefore"}, "Use 'therefore' to express a logical consequence (fiche.html: Mots de liaison)."),
-        "direct_comparison": ({"whereas"}, "Use 'whereas' for direct comparison between two clauses (fiche.html)."),
-        "purpose_infinitive": ({"in order to", "so as to"}, "Before an infinitive verb, use 'in order to' or 'so as to' (fiche.html: But)."),
-        "time_starting_point": ({"since"}, "From ang.html: 'since' + starting point (since 2012), NOT 'for'."),
-        "time_duration": ({"for"}, "From ang.html: 'for' + duration (for three weeks), NOT 'since'."),
-        "time_noun_period": ({"during"}, "From ang.html: 'during' + noun (during the war), NOT 'while'."),
-        "time_clause": ({"while"}, "From ang.html: 'while' + subject + verb (while the video was playing)."),
+        "contrast_concession": (
+            {"however"},
+            "Use 'however' for contrast/concession (fiche.html: Mots de liaison).",
+        ),
+        "addition": (
+            {"moreover"},
+            "Use 'moreover' to add a supporting argument (fiche.html: Mots de liaison).",
+        ),
+        "consequence": (
+            {"therefore"},
+            "Use 'therefore' to express a logical consequence (fiche.html: Mots de liaison).",
+        ),
+        "direct_comparison": (
+            {"whereas"},
+            "Use 'whereas' for direct comparison between two clauses (fiche.html).",
+        ),
+        "purpose_infinitive": (
+            {"in order to", "so as to"},
+            "Before an infinitive verb, use 'in order to' or 'so as to' (fiche.html: But).",
+        ),
+        "time_starting_point": (
+            {"since"},
+            "From ang.html: 'since' + starting point (since 2012), NOT 'for'.",
+        ),
+        "time_duration": (
+            {"for"},
+            "From ang.html: 'for' + duration (for three weeks), NOT 'since'.",
+        ),
+        "time_noun_period": (
+            {"during"},
+            "From ang.html: 'during' + noun (during the war), NOT 'while'.",
+        ),
+        "time_clause": (
+            {"while"},
+            "From ang.html: 'while' + subject + verb (while the video was playing).",
+        ),
     }
 
-    # 4. Grammar drills: passive voice & present perfect vs past simple (10 pts)
+    # 3. Grammar drills: passive voice & present perfect vs past simple (10 pts)
     gram_expected = {
         "passive_trials": (
             {"human trials were carried out", "human trials were carried out by researchers"},
-            "Passive voice = BE (past simple: 'were') + past participle ('carried out'): 'Human trials were carried out (by researchers).'",
+            "Passive voice = BE (past simple: 'were') + past participle ('carried out').",
         ),
         "passive_drug": (
             {"the drug was not approved", "the drug was not approved by the fda"},
-            "Passive voice = BE (past simple: 'was not') + past participle ('approved'): 'The drug was not approved (by the FDA).'",
+            "Passive voice = BE (past simple: 'was not') + past participle ('approved').",
         ),
         "tense_since_2012": (
             {"has increased"},
@@ -194,15 +240,49 @@ def run(filepath):
         ),
         "tense_in_2010": (
             {"commissioned"},
-            "With a finished past date ('in 2010'), always use past simple: 'commissioned' (never present perfect).",
+            "With a finished past date ('in 2010'), use past simple: 'commissioned'.",
+        ),
+    }
+
+    # 4. Brochure L2 pp. 8-9 & 21/25: already/still/yet & despite/although (12 pts)
+    asy_expected = {
+        "ongoing_situation": (
+            {"still"},
+            "Brochure L2 p. 8: 'still' describes an ongoing action ('He is still waiting').",
+        ),
+        "earlier_than_expected": (
+            {"already"},
+            "Brochure L2 p. 8: 'already' signals something happened sooner than expected.",
+        ),
+        "not_up_to_now": (
+            {"yet"},
+            "Brochure L2 p. 8: 'yet' is used in negatives/questions for 'up to now'.",
+        ),
+        "contrast_plus_gerund": (
+            {"despite", "in spite of"},
+            "Brochure L2 p. 21/25: before '-ing' ('being promoted'), use 'despite' or 'in spite of'.",
+        ),
+        "contrast_plus_noun": (
+            {"despite", "in spite of"},
+            "Brochure L2 p. 9: before a noun phrase ('the promises'), use 'despite' or 'in spite of'.",
+        ),
+        "contrast_plus_clause": (
+            {"although", "even though"},
+            "Brochure L2 p. 21/25: before subject + verb ('he was...'), use 'although' or 'even though'.",
         ),
     }
 
     groups = [
-        ("fix_false_friends", "False Friends", ff_expected, 12, norm),
         ("match_course_vocab", "Course Vocabulary & Phrasal Verbs", vocab_expected, 14, norm),
         ("pick_connectors", "Academic Connectors & Time Prepositions", conn_expected, 14, norm),
         ("grammar_drills", "Passive Voice & Tense Drills", gram_expected, 10, norm_sentence),
+        (
+            "already_still_yet_and_contrast",
+            "Already/Still/Yet & Despite/Although",
+            asy_expected,
+            12,
+            norm,
+        ),
     ]
 
     total_score = 0
@@ -304,7 +384,8 @@ def run(filepath):
         else:
             details = []
             if todo_keys:
-                details.append(f"Still TODO: {', '.join(todo_keys[:4])}{'...' if len(todo_keys) > 4 else ''}.")
+                suffix = "..." if len(todo_keys) > 4 else ""
+                details.append(f"Still TODO: {', '.join(todo_keys[:4])}{suffix}.")
             if wrong_notes:
                 details.extend(wrong_notes[:3])
                 if len(wrong_notes) > 3:
@@ -335,122 +416,67 @@ if __name__ == "__main__":
 """
 
 _EX01_RUNNER = _COMMON_LOADER + r"""
+def norm(s):
+    return re.sub(r"\s+", " ", str(s).strip().lower())
+
+def norm_sentence(s):
+    s = re.sub(r"\s+", " ", str(s).strip().lower())
+    return s.rstrip(".!?")
+
 def run(filepath):
     mod = load_student_module(filepath)
     tests = []
     total_score = 0
     all_not_impl = True
 
-    # ---- Test 1 & 2: classify_imrad (10 + 15 = 25 pts) ----
-    classify_fn = getattr(mod, "classify_imrad", None)
-    imrad_group_1 = [
-        ("Over the past decade, artificial light at night has become a major pollutant affecting nocturnal animals.", "Background"),
-        ("In recent years, injectable peptides have turned into a viral craze despite unproven claims.", "Background"),
-        ("The aim of this study is to investigate how LED streetlights affect urban moth populations.", "Objective"),
-        ("This paper seeks to examine the issue at stake in orbital mirror projects.", "Objective"),
+    # ---- Test 1: classify_countability (15 pts) ----
+    count_fn = getattr(mod, "classify_countability", None)
+    count_cases = [
+        ("information", "uncountable"),
+        ("Evidence", "uncountable"),
+        ("  research  ", "uncountable"),
+        ("equipment", "uncountable"),
+        ("advice", "uncountable"),
+        ("progress", "uncountable"),
+        ("data", "uncountable"),
+        ("science", "uncountable"),
+        ("pressure", "uncountable"),
+        ("work", "uncountable"),
+        ("study", "countable"),
+        ("Experiment", "countable"),
+        ("trial", "countable"),
+        ("device", "countable"),
+        ("species", "countable"),
+        ("drug", "countable"),
+        ("rate", "countable"),
+        ("account", "countable"),
+        ("peptide", "countable"),
+        ("mirror", "countable"),
     ]
-    imrad_group_2 = [
-        ("Double-blind human trials were carried out across three European hospitals.", "Methodology"),
-        ("We collected and analyzed satellite brightness data using nocturnal radiometers.", "Methodology"),
-        ("Results show that global light pollution rose by 2.2% per year between 2012 and 2016.", "Results"),
-        ("The data revealed that sky brightness dropped by 35% in war-torn regions.", "Results"),
-        ("Therefore, these findings highlight the importance of stricter regulations on outdoor lighting.", "Conclusion"),
-        ("To sum up, the thalidomide crisis remains a cautionary tale for modern drug approval.", "Conclusion"),
-    ]
+    bad_nouns = ["", "   ", "unknown_word_xyz"]
 
-    for test_name, cases, max_pts in [
-        ("imrad_background_objective", imrad_group_1, 10),
-        ("imrad_method_results_conclusion", imrad_group_2, 15),
-    ]:
-        if classify_fn is None or not callable(classify_fn):
-            all_not_impl = False
-            tests.append({
-                "name": test_name, "passed": False, "status": "KO",
-                "message": "Missing function classify_imrad(sentence).",
-                "expected": "callable", "got": "missing",
-                "points": 0, "max_points": max_pts,
-            })
-            continue
-        not_impl_hit = False
-        crashed = None
-        correct = 0
-        wrong = []
-        for sent, exp in cases:
-            try:
-                got = classify_fn(sent)
-            except NotImplementedError:
-                not_impl_hit = True
-                break
-            except Exception as exc:
-                crashed = f"{type(exc).__name__}: {exc}"
-                break
-            if is_todo_value(got):
-                not_impl_hit = True
-                break
-            if isinstance(got, str) and got.strip().lower() == exp.lower():
-                correct += 1
-            else:
-                wrong.append(f"Expected '{exp}', got '{got}' for: \"{sent[:55]}...\"")
-
-        if not_impl_hit:
-            tests.append({
-                "name": test_name, "passed": False, "status": "NOT_IMPLEMENTED",
-                "message": "classify_imrad() is not implemented yet (TODO).",
-                "expected": "IMRaD label", "got": "TODO/NotImplementedError",
-                "points": 0, "max_points": max_pts,
-            })
-        elif crashed:
-            all_not_impl = False
-            tests.append({
-                "name": test_name, "passed": False, "status": "CRASH",
-                "message": f"classify_imrad() crashed: {crashed}",
-                "expected": "IMRaD label", "got": crashed,
-                "points": 0, "max_points": max_pts,
-            })
-        else:
-            all_not_impl = False
-            earned = round(max_pts * correct / len(cases))
-            total_score += earned
-            passed = (correct == len(cases))
-            msg = (
-                f"IMRaD classification: {correct}/{len(cases)} correct!"
-                if passed
-                else f"IMRaD classification: {correct}/{len(cases)} correct. Tip: match academic cue phrases (aim/investigate -> Objective, were carried out/analyzed -> Methodology, rose by/% -> Results, therefore/to sum up -> Conclusion). "
-                + " | ".join(wrong[:2])
-            )
-            tests.append({
-                "name": test_name, "passed": passed, "status": "OK" if passed else "KO",
-                "message": msg, "expected": f"{len(cases)}/{len(cases)}", "got": f"{correct}/{len(cases)}",
-                "points": earned, "max_points": max_pts,
-            })
-
-    # ---- Test 3: analyze_trend (15 pts) ----
-    analyze_fn = getattr(mod, "analyze_trend", None)
-    trend_cases = [
-        ([100.0, 102.2, 104.5, 106.8, 109.1], {"direction": "increase", "intensity": "gradual"}),
-        ([10.0, 22.0, 40.0, 65.0], {"direction": "increase", "intensity": "sharp"}),
-        ([100.0, 96.0, 93.0, 90.0], {"direction": "decrease", "intensity": "gradual"}),
-        ([80.0, 65.0, 50.0, 40.0], {"direction": "decrease", "intensity": "sharp"}),
-        ([50.0, 55.0, 48.0, 52.0], {"direction": "fluctuate", "intensity": "moderate"}),
-        ([40.0, 75.0, 35.0, 68.0], {"direction": "fluctuate", "intensity": "sharp"}),
-        ([12.0, 12.1, 11.95, 12.05], {"direction": "plateau", "intensity": "steady"}),
-    ]
-    if analyze_fn is None or not callable(analyze_fn):
+    if count_fn is None or not callable(count_fn):
         all_not_impl = False
         tests.append({
-            "name": "analyze_trend_cases", "passed": False, "status": "KO",
-            "message": "Missing function analyze_trend(values).",
-            "expected": "callable", "got": "missing", "points": 0, "max_points": 15,
+            "name": "classify_countability",
+            "passed": False,
+            "status": "KO",
+            "message": "Missing function classify_countability(noun).",
+            "expected": "callable",
+            "got": "missing",
+            "points": 0,
+            "max_points": 15,
         })
     else:
         not_impl_hit = False
         crashed = None
         correct = 0
         wrong = []
-        total_checks = len(trend_cases) + 1  # +1 for ValueError check
-        for series, exp in trend_cases:
+        total_checks = len(count_cases) + len(bad_nouns)
+
+        for noun, exp in count_cases:
             try:
-                got = analyze_fn(list(series))
+                got = count_fn(noun)
             except NotImplementedError:
                 not_impl_hit = True
                 break
@@ -460,35 +486,46 @@ def run(filepath):
             if is_todo_value(got):
                 not_impl_hit = True
                 break
-            if isinstance(got, dict) and got.get("direction") == exp["direction"] and got.get("intensity") == exp["intensity"]:
+            if isinstance(got, str) and got.strip().lower() == exp:
                 correct += 1
             else:
-                wrong.append(f"series {series}: expected {exp}, got {got}")
+                wrong.append(f"'{noun.strip()}': expected '{exp}', got '{got}'")
 
         if not not_impl_hit and not crashed:
-            try:
-                analyze_fn([42.0])
-                wrong.append("Expected ValueError for series with < 2 points.")
-            except ValueError:
-                correct += 1
-            except NotImplementedError:
-                not_impl_hit = True
-            except Exception as exc:
-                wrong.append(f"Expected ValueError for < 2 points, got {type(exc).__name__}.")
+            for bad in bad_nouns:
+                try:
+                    res = count_fn(bad)
+                    wrong.append(f"Expected ValueError for '{bad}', got '{res}'")
+                except ValueError:
+                    correct += 1
+                except NotImplementedError:
+                    not_impl_hit = True
+                    break
+                except Exception as exc:
+                    wrong.append(f"Expected ValueError for '{bad}', got {type(exc).__name__}")
 
         if not_impl_hit:
             tests.append({
-                "name": "analyze_trend_cases", "passed": False, "status": "NOT_IMPLEMENTED",
-                "message": "analyze_trend() is not implemented yet (TODO).",
-                "expected": "dict with direction & intensity", "got": "TODO/NotImplementedError",
-                "points": 0, "max_points": 15,
+                "name": "classify_countability",
+                "passed": False,
+                "status": "NOT_IMPLEMENTED",
+                "message": "classify_countability() is not implemented yet (TODO).",
+                "expected": "'countable' or 'uncountable'",
+                "got": "TODO/NotImplementedError",
+                "points": 0,
+                "max_points": 15,
             })
         elif crashed:
             all_not_impl = False
             tests.append({
-                "name": "analyze_trend_cases", "passed": False, "status": "CRASH",
-                "message": f"analyze_trend() crashed: {crashed}",
-                "expected": "dict", "got": crashed, "points": 0, "max_points": 15,
+                "name": "classify_countability",
+                "passed": False,
+                "status": "CRASH",
+                "message": f"classify_countability() crashed: {crashed}",
+                "expected": "'countable' or 'uncountable'",
+                "got": crashed,
+                "points": 0,
+                "max_points": 15,
             })
         else:
             all_not_impl = False
@@ -496,41 +533,59 @@ def run(filepath):
             total_score += earned
             passed = (correct == total_checks)
             msg = (
-                f"Trend analysis: {correct}/{total_checks} checks passed!"
+                f"Countable/Uncountable (Brochure L2 p. 9): {correct}/{total_checks} passed!"
                 if passed
-                else f"Trend analysis: {correct}/{total_checks} passed. Check the 2% plateau threshold and 20% sharp threshold in subject.md. "
-                + " | ".join(wrong[:2])
+                else f"Countability: {correct}/{total_checks} passed. Remember Brochure L2 p. 9 uncountables (information, evidence, research, equipment, advice, data...) and raise ValueError on empty/unknown nouns. "
+                + " | ".join(wrong[:3])
             )
             tests.append({
-                "name": "analyze_trend_cases", "passed": passed, "status": "OK" if passed else "KO",
-                "message": msg, "expected": f"{total_checks}/{total_checks}", "got": f"{correct}/{total_checks}",
-                "points": earned, "max_points": 15,
+                "name": "classify_countability",
+                "passed": passed,
+                "status": "OK" if passed else "KO",
+                "message": msg,
+                "expected": f"{total_checks}/{total_checks}",
+                "got": f"{correct}/{total_checks}",
+                "points": earned,
+                "max_points": 15,
             })
 
-    # ---- Test 4: describe_trend (10 pts) ----
-    describe_fn = getattr(mod, "describe_trend", None)
-    desc_cases = [
-        ("light pollution", [100.0, 102.2, 104.5, 109.1], 2012, 2016, ["light pollution", "2012", "2016", "gradual", "increase"]),
-        ("LED adoption", [10.0, 25.0, 45.0, 65.0], 2010, 2020, ["led adoption", "2010", "2020", "sharp", "increase"]),
-        ("sky brightness in Syria", [80.0, 60.0, 40.0], 2012, 2016, ["sky brightness in syria", "2012", "2016", "sharp", "decrease"]),
-        ("solar output", [40.0, 75.0, 35.0, 68.0], 2015, 2020, ["solar output", "2015", "2020", "fluctuat"]),
-        ("error rate", [12.0, 12.1, 11.95, 12.05], 2018, 2022, ["error rate", "2018", "2022"]),
+    # ---- Test 2: build_double_comparative (15 pts) ----
+    comp_fn = getattr(mod, "build_double_comparative", None)
+    comp_cases = [
+        ("bright", "harmful", {"the brighter, the more harmful"}),
+        ("high", "intense", {"the higher, the more intense"}),
+        ("dark", "efficient", {"the darker, the more efficient"}),
+        ("long", "dangerous", {"the longer, the more dangerous"}),
+        ("hot", "bad", {"the hotter, the worse"}),
+        ("good", "safe", {"the better, the safer"}),
+        ("much", "little", {"the more, the less"}),
+        ("many", "easy", {"the more, the easier"}),
+        ("Cheap", "  Common ", {"the cheaper, the more common"}),
     ]
-    if describe_fn is None or not callable(describe_fn):
+    bad_pairs = [("", "bright"), ("bright", "   ")]
+
+    if comp_fn is None or not callable(comp_fn):
         all_not_impl = False
         tests.append({
-            "name": "describe_trend_sentences", "passed": False, "status": "KO",
-            "message": "Missing function describe_trend(metric, values, start_year, end_year).",
-            "expected": "callable", "got": "missing", "points": 0, "max_points": 10,
+            "name": "build_double_comparative",
+            "passed": False,
+            "status": "KO",
+            "message": "Missing function build_double_comparative(cause_adj, effect_adj).",
+            "expected": "callable",
+            "got": "missing",
+            "points": 0,
+            "max_points": 15,
         })
     else:
         not_impl_hit = False
         crashed = None
         correct = 0
         wrong = []
-        for metric, series, y0, y1, must_contain in desc_cases:
+        total_checks = len(comp_cases) + len(bad_pairs)
+
+        for a1, a2, accepted in comp_cases:
             try:
-                got = describe_fn(metric, list(series), y0, y1)
+                got = comp_fn(a1, a2)
             except NotImplementedError:
                 not_impl_hit = True
                 break
@@ -540,51 +595,219 @@ def run(filepath):
             if is_todo_value(got):
                 not_impl_hit = True
                 break
-            if not isinstance(got, str):
-                wrong.append(f"{metric}: expected str, got {type(got).__name__}")
-                continue
-            s = got.strip()
-            low = s.lower()
-            missing = [tok for tok in must_contain if tok not in low]
-            if metric == "error rate" and ("plateau" not in low and "steady" not in low):
-                missing.append("plateau/steady")
-            if not s or not s[0].isupper() or not s.endswith("."):
-                missing.append("Capital start + trailing '.'")
-            if not missing:
+            if isinstance(got, str) and got.strip().startswith("The ") and norm_sentence(got) in accepted:
                 correct += 1
             else:
-                wrong.append(f"{metric}: missing {missing} in \"{s}\"")
+                exp_disp = next(iter(accepted))
+                wrong.append(f"({a1.strip()}, {a2.strip()}): expected '{exp_disp.capitalize()}', got '{got}'")
+
+        if not not_impl_hit and not crashed:
+            for a1, a2 in bad_pairs:
+                try:
+                    res = comp_fn(a1, a2)
+                    wrong.append(f"Expected ValueError for ({a1!r}, {a2!r}), got {res!r}")
+                except ValueError:
+                    correct += 1
+                except NotImplementedError:
+                    not_impl_hit = True
+                    break
+                except Exception as exc:
+                    wrong.append(f"Expected ValueError for empty input, got {type(exc).__name__}")
 
         if not_impl_hit:
             tests.append({
-                "name": "describe_trend_sentences", "passed": False, "status": "NOT_IMPLEMENTED",
-                "message": "describe_trend() is not implemented yet (TODO).",
-                "expected": "grammatical English sentence", "got": "TODO/NotImplementedError",
-                "points": 0, "max_points": 10,
+                "name": "build_double_comparative",
+                "passed": False,
+                "status": "NOT_IMPLEMENTED",
+                "message": "build_double_comparative() is not implemented yet (TODO).",
+                "expected": "'The <comp1>, the <comp2>'",
+                "got": "TODO/NotImplementedError",
+                "points": 0,
+                "max_points": 15,
             })
         elif crashed:
             all_not_impl = False
             tests.append({
-                "name": "describe_trend_sentences", "passed": False, "status": "CRASH",
-                "message": f"describe_trend() crashed: {crashed}",
-                "expected": "str", "got": crashed, "points": 0, "max_points": 10,
+                "name": "build_double_comparative",
+                "passed": False,
+                "status": "CRASH",
+                "message": f"build_double_comparative() crashed: {crashed}",
+                "expected": "str",
+                "got": crashed,
+                "points": 0,
+                "max_points": 15,
             })
         else:
             all_not_impl = False
-            earned = round(10 * correct / len(desc_cases))
+            earned = round(15 * correct / total_checks)
             total_score += earned
-            passed = (correct == len(desc_cases))
+            passed = (correct == total_checks)
             msg = (
-                f"Trend descriptions: {correct}/{len(desc_cases)} sentences well-formed!"
+                f"Double comparatives (Brochure L2 pp. 21/25): {correct}/{total_checks} passed!"
                 if passed
-                else f"Trend descriptions: {correct}/{len(desc_cases)} passed. Ensure full English sentences (capital letter + period) mentioning metric, years, intensity, and direction. "
-                + " | ".join(wrong[:2])
+                else f"Double comparatives: {correct}/{total_checks} passed. Format 'The <comp1>, the <comp2>' with short -er, long 'more <adj>', and irregulars. "
+                + " | ".join(wrong[:3])
             )
             tests.append({
-                "name": "describe_trend_sentences", "passed": passed, "status": "OK" if passed else "KO",
-                "message": msg, "expected": f"{len(desc_cases)}/{len(desc_cases)}", "got": f"{correct}/{len(desc_cases)}",
-                "points": earned, "max_points": 10,
+                "name": "build_double_comparative",
+                "passed": passed,
+                "status": "OK" if passed else "KO",
+                "message": msg,
+                "expected": f"{total_checks}/{total_checks}",
+                "got": f"{correct}/{total_checks}",
+                "points": earned,
+                "max_points": 15,
             })
+
+    # ---- Test 3: units_comprehension (20 pts) ----
+    comp_dict_fn = getattr(mod, "units_comprehension", None)
+    units_expected = {
+        "peptides_definition": (
+            {"short-chain amino acids", "short chain amino acids"},
+            "From ang.html §2: peptides = 'short-chain amino acids'.",
+        ),
+        "fda_pharmacologist": (
+            {"frances kelsey", "dr frances kelsey", "dr. frances kelsey"},
+            "From ang.html §2: FDA pharmacologist 'Frances Kelsey' refused thalidomide.",
+        ),
+        "rejected_drug": (
+            {"thalidomide"},
+            "From ang.html §2: Frances Kelsey refused to approve 'thalidomide'.",
+        ),
+        "light_pollution_annual_growth": (
+            {"2.2%", "2.2 %"},
+            "From ang.html §3 ('The amount of brightness'): light pollution rose by '2.2%' per year (2012-2016).",
+        ),
+        "countries_with_decline": (
+            {"16", "sixteen"},
+            "From ang.html §3: light pollution decreased in '16' countries (e.g. Yemen and Syria).",
+        ),
+        "led_effect": (
+            {"false"},
+            "From ang.html Auto-test #4: 'false' — cheaper LEDs worsen light pollution instead of reducing it.",
+        ),
+        "rjukan_winter_months": (
+            {"6", "six"},
+            "From ang.html §3: winter in Rjukan lasts '6' months without direct sunlight.",
+        ),
+        "passive_led_moths": (
+            {
+                "circadian rhythms are disrupted",
+                "circadian rhythms are disrupted by led streetlights",
+            },
+            "Passive voice (present simple): 'Circadian rhythms are disrupted (by LED streetlights).'",
+        ),
+    }
+
+    if comp_dict_fn is None or not callable(comp_dict_fn):
+        all_not_impl = False
+        tests.append({
+            "name": "units_comprehension",
+            "passed": False,
+            "status": "KO",
+            "message": "Missing function units_comprehension().",
+            "expected": "callable",
+            "got": "missing",
+            "points": 0,
+            "max_points": 20,
+        })
+    else:
+        try:
+            got_dict = comp_dict_fn()
+        except NotImplementedError:
+            tests.append({
+                "name": "units_comprehension",
+                "passed": False,
+                "status": "NOT_IMPLEMENTED",
+                "message": "units_comprehension() raises NotImplementedError (TODO).",
+                "expected": "completed dict",
+                "got": "NotImplementedError",
+                "points": 0,
+                "max_points": 20,
+            })
+        except Exception as exc:
+            all_not_impl = False
+            tests.append({
+                "name": "units_comprehension",
+                "passed": False,
+                "status": "CRASH",
+                "message": f"units_comprehension() crashed: {type(exc).__name__}: {exc}",
+                "expected": "dict[str, str]",
+                "got": type(exc).__name__,
+                "points": 0,
+                "max_points": 20,
+            })
+        else:
+            if not isinstance(got_dict, dict):
+                all_not_impl = False
+                tests.append({
+                    "name": "units_comprehension",
+                    "passed": False,
+                    "status": "KO",
+                    "message": "units_comprehension() must return a dict[str, str].",
+                    "expected": "dict",
+                    "got": type(got_dict).__name__,
+                    "points": 0,
+                    "max_points": 20,
+                })
+            elif is_todo_value(got_dict):
+                tests.append({
+                    "name": "units_comprehension",
+                    "passed": False,
+                    "status": "NOT_IMPLEMENTED",
+                    "message": "units_comprehension(): all entries are still 'TODO'.",
+                    "expected": "completed answers",
+                    "got": "TODO",
+                    "points": 0,
+                    "max_points": 20,
+                })
+            else:
+                all_not_impl = False
+                correct = 0
+                wrong_notes = []
+                todo_keys = []
+                for key, (accepted, explanation) in units_expected.items():
+                    if key not in got_dict:
+                        wrong_notes.append(f"Missing key '{key}'.")
+                        continue
+                    val = got_dict[key]
+                    if is_todo_value(val):
+                        todo_keys.append(key)
+                        continue
+                    norm_fn = norm_sentence if key == "passive_led_moths" else norm
+                    if norm_fn(val) in accepted:
+                        correct += 1
+                    else:
+                        wrong_notes.append(f"[{key}] got '{val}' -> {explanation}")
+
+                earned = round(20 * correct / len(units_expected))
+                total_score += earned
+                passed = (correct == len(units_expected))
+                if passed:
+                    msg = f"Units 1-2 comprehension: {correct}/{len(units_expected)} correct!"
+                    st = "OK"
+                else:
+                    details = []
+                    if todo_keys:
+                        details.append(f"Still TODO: {', '.join(todo_keys[:4])}.")
+                    if wrong_notes:
+                        details.extend(wrong_notes[:3])
+                    msg = (
+                        f"Units 1-2 comprehension: {correct}/{len(units_expected)} correct. "
+                        + " ".join(details)
+                    )
+                    st = "KO"
+
+                tests.append({
+                    "name": "units_comprehension",
+                    "passed": passed,
+                    "status": st,
+                    "message": msg,
+                    "expected": f"{len(units_expected)}/{len(units_expected)}",
+                    "got": f"{correct}/{len(units_expected)}",
+                    "points": earned,
+                    "max_points": 20,
+                })
 
     emit({
         "fatal": None,
@@ -598,7 +821,16 @@ if __name__ == "__main__":
 """
 
 _EX02_RUNNER = _COMMON_LOADER + r"""
-REQUIRED_KEYS = ("title", "source", "hook", "problem", "method", "key_finding", "takeaway", "signposting")
+REQUIRED_KEYS = (
+    "title",
+    "source",
+    "hook",
+    "problem",
+    "method",
+    "key_finding",
+    "takeaway",
+    "signposting",
+)
 SIGNPOST_CUES = (
     "did you know",
     "have you ever heard",
@@ -615,8 +847,7 @@ SIGNPOST_CUES = (
     "any questions",
 )
 CONNECTORS = ("however", "moreover", "therefore", "whereas", "in order to", "so as to", "so that")
-CONTRACTIONS = ("don't", "can't", "won't", "isn't", "aren't", "it's", "that's", "i'm", "we'll", "gonna", "wanna", "kinda")
-FRENCHISMS = ("informations", "evidences", "equipments", "make a research", "to resume", "cependant", "donc", "par exemple")
+UNCOUNTABLE_TRAPS = ("informations", "evidences", "equipments", "researches", "advices")
 
 def ref_validate(pitch):
     errors = []
@@ -626,7 +857,11 @@ def ref_validate(pitch):
         if k not in pitch:
             errors.append(f"Missing key '{k}'.")
         elif k == "signposting":
-            if not isinstance(pitch[k], list) or len(pitch[k]) < 3 or any(not isinstance(x, str) or not x.strip() for x in pitch[k]):
+            if (
+                not isinstance(pitch[k], list)
+                or len(pitch[k]) < 3
+                or any(not isinstance(x, str) or not x.strip() for x in pitch[k])
+            ):
                 errors.append("'signposting' must be a list of at least 3 non-empty strings.")
         else:
             if not isinstance(pitch[k], str) or not pitch[k].strip():
@@ -651,19 +886,23 @@ def ref_validate(pitch):
         errors.append("Include at least 2 signposting phrases from fiche.html (pp. 31-33).")
 
     if not any(re.search(r"\b" + re.escape(c) + r"\b", low) for c in CONNECTORS):
-        errors.append("Include at least 1 academic connector (however, moreover, therefore, whereas, in order to, so as to, so that).")
+        errors.append(
+            "Include at least 1 academic connector (however, moreover, therefore, whereas, in order to, so as to, so that)."
+        )
 
-    bad_contr = [c for c in CONTRACTIONS if re.search(r"\b" + re.escape(c) + r"\b", low)]
-    if bad_contr:
-        errors.append(f"Avoid informal contractions in formal scripts: {', '.join(bad_contr)}.")
-
-    bad_fr = [f for f in FRENCHISMS if re.search(r"\b" + re.escape(f) + r"\b", low)]
-    if bad_fr:
-        errors.append(f"Avoid Frenchisms / false friends: {', '.join(bad_fr)}.")
+    bad_uncount = [
+        u for u in UNCOUNTABLE_TRAPS if re.search(r"\b" + re.escape(u) + r"\b", low)
+    ]
+    if bad_uncount:
+        errors.append(
+            f"Avoid uncountable-noun plural traps (Brochure L2 p. 9): {', '.join(bad_uncount)}."
+        )
 
     meta_low = f"{pitch.get('title', '')} {pitch.get('source', '')}".lower()
     if ("p.28" in meta_low or "page 28" in meta_low) and "space" in meta_low:
-        errors.append("Forbidden topic: 'space' videos from brochure p.28 are not allowed (0/20 in fiche.html)!")
+        errors.append(
+            "Forbidden topic: 'space' videos from brochure p. 28 are not allowed (0/20 in fiche.html)!"
+        )
 
     return {"valid": len(errors) == 0, "word_count": wc, "errors": errors}
 
@@ -675,114 +914,173 @@ def run(filepath):
 
     build_fn = getattr(mod, "build_oral_pitch", None)
     val_fn = getattr(mod, "validate_pitch", None)
+    rubric_fn = getattr(mod, "score_oral_rubric", None)
 
-    student_pitch = None
-    # ---- Test 1: build_oral_pitch() (10 pts) ----
+    # ---- Test 1: build_oral_pitch() (8 pts) ----
     if build_fn is None or not callable(build_fn):
         all_not_impl = False
         tests.append({
-            "name": "own_pitch_structure_and_quality", "passed": False, "status": "KO",
+            "name": "own_pitch_structure_and_quality",
+            "passed": False,
+            "status": "KO",
             "message": "Missing function build_oral_pitch().",
-            "expected": "callable", "got": "missing", "points": 0, "max_points": 10,
+            "expected": "callable",
+            "got": "missing",
+            "points": 0,
+            "max_points": 8,
         })
     else:
         try:
             student_pitch = build_fn()
         except NotImplementedError:
             tests.append({
-                "name": "own_pitch_structure_and_quality", "passed": False, "status": "NOT_IMPLEMENTED",
+                "name": "own_pitch_structure_and_quality",
+                "passed": False,
+                "status": "NOT_IMPLEMENTED",
                 "message": "build_oral_pitch() is not implemented yet (TODO).",
-                "expected": "pitch dict", "got": "NotImplementedError", "points": 0, "max_points": 10,
+                "expected": "pitch dict",
+                "got": "NotImplementedError",
+                "points": 0,
+                "max_points": 8,
             })
         except Exception as exc:
             all_not_impl = False
             tests.append({
-                "name": "own_pitch_structure_and_quality", "passed": False, "status": "CRASH",
+                "name": "own_pitch_structure_and_quality",
+                "passed": False,
+                "status": "CRASH",
                 "message": f"build_oral_pitch() crashed: {type(exc).__name__}: {exc}",
-                "expected": "pitch dict", "got": type(exc).__name__, "points": 0, "max_points": 10,
+                "expected": "pitch dict",
+                "got": type(exc).__name__,
+                "points": 0,
+                "max_points": 8,
             })
         else:
             if is_todo_value(student_pitch):
                 tests.append({
-                    "name": "own_pitch_structure_and_quality", "passed": False, "status": "NOT_IMPLEMENTED",
+                    "name": "own_pitch_structure_and_quality",
+                    "passed": False,
+                    "status": "NOT_IMPLEMENTED",
                     "message": "build_oral_pitch() still contains only 'TODO' markers.",
-                    "expected": "completed pitch dict", "got": "TODO", "points": 0, "max_points": 10,
+                    "expected": "completed pitch dict",
+                    "got": "TODO",
+                    "points": 0,
+                    "max_points": 8,
                 })
-                student_pitch = None
             else:
                 all_not_impl = False
                 ref = ref_validate(student_pitch)
                 if ref["valid"]:
-                    total_score += 10
+                    total_score += 8
                     tests.append({
-                        "name": "own_pitch_structure_and_quality", "passed": True, "status": "OK",
-                        "message": f"Great oral pitch! ({ref['word_count']} words, valid signposting, connectors, and formal English).",
-                        "expected": "valid pitch", "got": f"valid ({ref['word_count']} words)",
-                        "points": 10, "max_points": 10,
+                        "name": "own_pitch_structure_and_quality",
+                        "passed": True,
+                        "status": "OK",
+                        "message": f"Great oral pitch! ({ref['word_count']} words, valid signposting & connectors).",
+                        "expected": "valid pitch",
+                        "got": f"valid ({ref['word_count']} words)",
+                        "points": 8,
+                        "max_points": 8,
                     })
                 else:
-                    earned = max(0, 10 - 2 * len(ref["errors"]))
+                    earned = max(0, 8 - 2 * len(ref["errors"]))
                     total_score += earned
                     tests.append({
-                        "name": "own_pitch_structure_and_quality", "passed": False, "status": "KO",
+                        "name": "own_pitch_structure_and_quality",
+                        "passed": False,
+                        "status": "KO",
                         "message": "Your oral pitch needs polish: " + " | ".join(ref["errors"][:3]),
-                        "expected": "0 errors", "got": f"{len(ref['errors'])} error(s)",
-                        "points": earned, "max_points": 10,
+                        "expected": "0 errors",
+                        "got": f"{len(ref['errors'])} error(s)",
+                        "points": earned,
+                        "max_points": 8,
                     })
 
-    # ---- Test 2: validate_pitch on valid pitch (5 pts) ----
+    # ---- Test 2 & 3: validate_pitch() (4 + 6 = 10 pts) ----
+    # Note: deliberately includes spoken contractions (I'm, it's, let's, we'll)
+    # from fiche.html §5 & Brochure L2 pp. 32-33!
     sample_valid = {
         "title": "Why LED Streetlights Are Decimating Moth Numbers",
         "source": "Nature Video",
-        "hook": "Thank you for coming today. Did you know that global light pollution has increased by more than two percent every year since 2012?",
-        "problem": "The aim of my presentation is to explain why energy-saving LED streetlights paradoxically worsen nocturnal ecosystem disruption. The issue at stake here is biodiversity loss.",
+        "hook": "Thank you for coming today. I'm going to talk about light pollution. Did you know that global sky brightness has increased by 2.2% every year since 2012?",
+        "problem": "The aim of my presentation is to explain why cheaper LED streetlights paradoxically worsen nocturnal ecosystem disruption. The issue at stake here is biodiversity loss.",
         "method": "Researchers carried out controlled field experiments across dark rural meadows in order to compare traditional sodium lamps with modern white LEDs.",
-        "key_finding": "LED lamps are cheaper to operate; however, their blue-rich spectrum severely disrupts moth reproduction and impairs nocturnal pollination.",
+        "key_finding": "It's true that LED lamps are cheaper to operate; however, their blue-rich spectrum severely disrupts moth reproduction and impairs nocturnal pollination.",
         "takeaway": "To sum up, the bottom line is that cities should adopt shielded warm-spectrum lighting. Thank you all for listening. Do you have any questions?",
         "signposting": [
-            "First, I am going to present the rise of artificial light pollution.",
-            "Which brings us to the next point: how LEDs interfere with circadian rhythms.",
-            "Now we will move on to practical solutions that mitigate the impact.",
+            "First, I'm going to present the rise of artificial light pollution.",
+            "Which brings us to the next point: let's turn our attention to circadian rhythms.",
+            "Now we'll move on to practical solutions that mitigate the impact.",
         ],
     }
 
     if val_fn is None or not callable(val_fn):
         all_not_impl = False
         tests.append({
-            "name": "validator_accepts_valid_pitch", "passed": False, "status": "KO",
+            "name": "validator_accepts_valid_pitch",
+            "passed": False,
+            "status": "KO",
             "message": "Missing function validate_pitch(pitch).",
-            "expected": "callable", "got": "missing", "points": 0, "max_points": 5,
+            "expected": "callable",
+            "got": "missing",
+            "points": 0,
+            "max_points": 4,
         })
         tests.append({
-            "name": "validator_rejects_bad_pitches", "passed": False, "status": "KO",
+            "name": "validator_rejects_bad_pitches",
+            "passed": False,
+            "status": "KO",
             "message": "Missing function validate_pitch(pitch).",
-            "expected": "callable", "got": "missing", "points": 0, "max_points": 10,
+            "expected": "callable",
+            "got": "missing",
+            "points": 0,
+            "max_points": 6,
         })
     else:
         try:
             res_valid = val_fn(sample_valid)
         except NotImplementedError:
             tests.append({
-                "name": "validator_accepts_valid_pitch", "passed": False, "status": "NOT_IMPLEMENTED",
+                "name": "validator_accepts_valid_pitch",
+                "passed": False,
+                "status": "NOT_IMPLEMENTED",
                 "message": "validate_pitch() is not implemented yet (TODO).",
-                "expected": "dict", "got": "NotImplementedError", "points": 0, "max_points": 5,
+                "expected": "dict",
+                "got": "NotImplementedError",
+                "points": 0,
+                "max_points": 4,
             })
             tests.append({
-                "name": "validator_rejects_bad_pitches", "passed": False, "status": "NOT_IMPLEMENTED",
+                "name": "validator_rejects_bad_pitches",
+                "passed": False,
+                "status": "NOT_IMPLEMENTED",
                 "message": "validate_pitch() is not implemented yet (TODO).",
-                "expected": "dict", "got": "NotImplementedError", "points": 0, "max_points": 10,
+                "expected": "dict",
+                "got": "NotImplementedError",
+                "points": 0,
+                "max_points": 6,
             })
         except Exception as exc:
             all_not_impl = False
             tests.append({
-                "name": "validator_accepts_valid_pitch", "passed": False, "status": "CRASH",
+                "name": "validator_accepts_valid_pitch",
+                "passed": False,
+                "status": "CRASH",
                 "message": f"validate_pitch() crashed: {type(exc).__name__}: {exc}",
-                "expected": "dict", "got": type(exc).__name__, "points": 0, "max_points": 5,
+                "expected": "dict",
+                "got": type(exc).__name__,
+                "points": 0,
+                "max_points": 4,
             })
             tests.append({
-                "name": "validator_rejects_bad_pitches", "passed": False, "status": "CRASH",
+                "name": "validator_rejects_bad_pitches",
+                "passed": False,
+                "status": "CRASH",
                 "message": f"validate_pitch() crashed: {type(exc).__name__}: {exc}",
-                "expected": "dict", "got": type(exc).__name__, "points": 0, "max_points": 10,
+                "expected": "dict",
+                "got": type(exc).__name__,
+                "points": 0,
+                "max_points": 6,
             })
         else:
             all_not_impl = False
@@ -790,31 +1088,88 @@ def run(filepath):
                 isinstance(res_valid, dict)
                 and res_valid.get("valid") is True
                 and isinstance(res_valid.get("word_count"), int)
-                and 100 <= res_valid["word_count"] <= 200
+                and 100 <= res_valid["word_count"] <= 220
                 and isinstance(res_valid.get("errors"), list)
                 and len(res_valid["errors"]) == 0
             )
             if ok_shape:
-                total_score += 5
+                total_score += 4
                 tests.append({
-                    "name": "validator_accepts_valid_pitch", "passed": True, "status": "OK",
-                    "message": "validate_pitch() correctly accepted a compliant scientific oral pitch.",
-                    "expected": "valid=True, errors=[]", "got": str(res_valid), "points": 5, "max_points": 5,
+                    "name": "validator_accepts_valid_pitch",
+                    "passed": True,
+                    "status": "OK",
+                    "message": "validate_pitch() accepted a compliant oral pitch (including spoken contractions like I'm/we'll/let's).",
+                    "expected": "valid=True, errors=[]",
+                    "got": str(res_valid),
+                    "points": 4,
+                    "max_points": 4,
                 })
             else:
                 tests.append({
-                    "name": "validator_accepts_valid_pitch", "passed": False, "status": "KO",
-                    "message": f"validate_pitch() should accept a valid pitch with valid=True, accurate word_count, and errors=[]. Got: {res_valid}",
-                    "expected": "valid=True, errors=[]", "got": str(res_valid), "points": 0, "max_points": 5,
+                    "name": "validator_accepts_valid_pitch",
+                    "passed": False,
+                    "status": "KO",
+                    "message": (
+                        "validate_pitch() must accept a valid oral pitch (remember: spoken contractions "
+                        "like I'm, we'll, it's, let's ARE allowed in fiche.html!). "
+                        f"Got: {res_valid}"
+                    ),
+                    "expected": "valid=True, errors=[]",
+                    "got": str(res_valid),
+                    "points": 0,
+                    "max_points": 4,
                 })
 
-            # ---- Test 3: validate_pitch rejects 5 bad pitches (10 pts) ----
             bad_cases = [
-                ("too_short", {**sample_valid, "hook": "Hi.", "problem": "Light.", "method": "Test.", "key_finding": "Bad.", "takeaway": "Bye.", "signposting": ["One.", "Two.", "Three."]}),
-                ("informal_contractions", {**sample_valid, "key_finding": "LED lamps don't help and it's gonna hurt moths, however we can't ignore this."}),
-                ("frenchisms", {**sample_valid, "takeaway": "To resume, we need more informations and evidences to make a research. Do you have any questions?"}),
-                ("missing_connectors", {**sample_valid, "method": "Researchers carried out field experiments comparing lamps.", "key_finding": "Blue light disrupts moth reproduction and impairs nocturnal pollination."}),
-                ("forbidden_space_p28", {**sample_valid, "title": "Space exploration mirrors (p.28)", "source": "Brochure page 28"}),
+                (
+                    "too_short",
+                    {
+                        **sample_valid,
+                        "hook": "Hi.",
+                        "problem": "Light.",
+                        "method": "Test.",
+                        "key_finding": "Bad.",
+                        "takeaway": "Bye.",
+                        "signposting": ["One.", "Two.", "Three."],
+                    },
+                ),
+                (
+                    "uncountable_traps",
+                    {
+                        **sample_valid,
+                        "takeaway": "To sum up, we need more informations, evidences, and researches before buying equipments. Do you have any questions?",
+                    },
+                ),
+                (
+                    "missing_connectors",
+                    {
+                        **sample_valid,
+                        "method": "Researchers carried out field experiments comparing lamps across dark meadows.",
+                        "key_finding": "Blue light disrupts moth reproduction and impairs nocturnal pollination.",
+                    },
+                ),
+                (
+                    "missing_signposting",
+                    {
+                        **sample_valid,
+                        "hook": "Hello everyone, today I talk about light pollution in cities around the world.",
+                        "problem": "This presentation explains why cheaper LED streetlights worsen nocturnal ecosystem disruption.",
+                        "takeaway": "Cities should adopt shielded warm-spectrum lighting at night to protect wildlife.",
+                        "signposting": [
+                            "Part one covers artificial light pollution.",
+                            "Part two covers circadian rhythms.",
+                            "Part three covers practical solutions.",
+                        ],
+                    },
+                ),
+                (
+                    "forbidden_space_p28",
+                    {
+                        **sample_valid,
+                        "title": "Space exploration mirrors (p.28)",
+                        "source": "Brochure page 28",
+                    },
+                ),
             ]
             caught = 0
             missed = []
@@ -824,12 +1179,17 @@ def run(filepath):
                 except Exception as exc:
                     missed.append(f"{label} crashed ({type(exc).__name__})")
                     continue
-                if isinstance(r, dict) and r.get("valid") is False and isinstance(r.get("errors"), list) and len(r["errors"]) > 0:
+                if (
+                    isinstance(r, dict)
+                    and r.get("valid") is False
+                    and isinstance(r.get("errors"), list)
+                    and len(r["errors"]) > 0
+                ):
                     caught += 1
                 else:
                     missed.append(label)
 
-            earned = round(10 * caught / len(bad_cases))
+            earned = round(6 * caught / len(bad_cases))
             total_score += earned
             passed = (caught == len(bad_cases))
             tests.append({
@@ -844,7 +1204,130 @@ def run(filepath):
                 "expected": f"{len(bad_cases)}/{len(bad_cases)} rejected",
                 "got": f"{caught}/{len(bad_cases)} rejected",
                 "points": earned,
-                "max_points": 10,
+                "max_points": 6,
+            })
+
+    # ---- Test 4: score_oral_rubric() (7 pts) ----
+    if rubric_fn is None or not callable(rubric_fn):
+        all_not_impl = False
+        tests.append({
+            "name": "score_oral_rubric",
+            "passed": False,
+            "status": "KO",
+            "message": "Missing function score_oral_rubric(presentation, pronunciation, proficiency, interaction).",
+            "expected": "callable",
+            "got": "missing",
+            "points": 0,
+            "max_points": 7,
+        })
+    else:
+        valid_rubric_cases = [
+            ((5.0, 2.5, 7.5, 1.5), 16.5, True),
+            ((3.0, 1.5, 4.5, 1.0), 10.0, True),
+            ((2.5, 1.0, 4.0, 1.0), 8.5, False),
+            ((6, 3, 9, 2), 20.0, True),
+            ((0, 0, 0, 0), 0.0, False),
+        ]
+        invalid_rubric_cases = [
+            (-0.5, 2.0, 5.0, 1.0),
+            (6.5, 2.0, 5.0, 1.0),
+            (4.0, 3.5, 5.0, 1.0),
+            (4.0, 2.0, 9.5, 1.0),
+            (4.0, 2.0, 5.0, 2.5),
+            (4.0, -1.0, 5.0, 1.0),
+        ]
+        not_impl_hit = False
+        crashed = None
+        correct = 0
+        wrong = []
+        total_checks = len(valid_rubric_cases) + len(invalid_rubric_cases)
+
+        for args, exp_total, exp_passed in valid_rubric_cases:
+            try:
+                got = rubric_fn(*args)
+            except NotImplementedError:
+                not_impl_hit = True
+                break
+            except Exception as exc:
+                crashed = f"{type(exc).__name__}: {exc}"
+                break
+            if is_todo_value(got):
+                not_impl_hit = True
+                break
+            bd = got.get("breakdown") if isinstance(got, dict) else None
+            ok = (
+                isinstance(got, dict)
+                and got.get("max") == 20
+                and got.get("passed") is exp_passed
+                and isinstance(got.get("total"), (int, float))
+                and abs(float(got["total"]) - exp_total) < 1e-6
+                and isinstance(bd, dict)
+                and abs(float(bd.get("presentation", -1)) - float(args[0])) < 1e-6
+                and abs(float(bd.get("pronunciation", -1)) - float(args[1])) < 1e-6
+                and abs(float(bd.get("proficiency", -1)) - float(args[2])) < 1e-6
+                and abs(float(bd.get("interaction", -1)) - float(args[3])) < 1e-6
+            )
+            if ok:
+                correct += 1
+            else:
+                wrong.append(f"args {args}: expected total={exp_total}, passed={exp_passed}; got {got}")
+
+        if not not_impl_hit and not crashed:
+            for args in invalid_rubric_cases:
+                try:
+                    res = rubric_fn(*args)
+                    wrong.append(f"Expected ValueError for out-of-bounds {args}, got {res}")
+                except ValueError:
+                    correct += 1
+                except NotImplementedError:
+                    not_impl_hit = True
+                    break
+                except Exception as exc:
+                    wrong.append(f"Expected ValueError for {args}, got {type(exc).__name__}")
+
+        if not_impl_hit:
+            tests.append({
+                "name": "score_oral_rubric",
+                "passed": False,
+                "status": "NOT_IMPLEMENTED",
+                "message": "score_oral_rubric() is not implemented yet (TODO).",
+                "expected": "rubric dict",
+                "got": "TODO/NotImplementedError",
+                "points": 0,
+                "max_points": 7,
+            })
+        elif crashed:
+            all_not_impl = False
+            tests.append({
+                "name": "score_oral_rubric",
+                "passed": False,
+                "status": "CRASH",
+                "message": f"score_oral_rubric() crashed: {crashed}",
+                "expected": "rubric dict",
+                "got": crashed,
+                "points": 0,
+                "max_points": 7,
+            })
+        else:
+            all_not_impl = False
+            earned = round(7 * correct / total_checks)
+            total_score += earned
+            passed = (correct == total_checks)
+            msg = (
+                f"Official /20 oral rubric (Grille evaluation oral.pdf): {correct}/{total_checks} passed!"
+                if passed
+                else f"Oral rubric: {correct}/{total_checks} passed. Bounds: presentation [0,6], pronunciation [0,3], proficiency [0,9], interaction [0,2]. "
+                + " | ".join(wrong[:2])
+            )
+            tests.append({
+                "name": "score_oral_rubric",
+                "passed": passed,
+                "status": "OK" if passed else "KO",
+                "message": msg,
+                "expected": f"{total_checks}/{total_checks}",
+                "got": f"{correct}/{total_checks}",
+                "points": earned,
+                "max_points": 7,
             })
 
     emit({
@@ -1048,9 +1531,9 @@ def get_module_spec() -> ModuleSpec:
         xp=600,
         prerequisites=[],
         description=(
-            "Bonus Rush grounded in L2 Scientific English (Peptides, Light Pollution, "
-            "Phrasal Verbs, Passive Voice, Academic Connectors, IMRaD Abstracts, "
-            "Trend Descriptions, and Oral Presentation Pitch Validation)."
+            "Bonus Rush grounded in L2 Scientific English (Peptides & FDA, Light Pollution, "
+            "Phrasal Verbs p. 22, Passive Voice, Connectors, Already/Still/Yet & Despite/Although, "
+            "Countable/Uncountable Nouns, Double Comparatives, and L2 Zoom Oral Pitch & /20 Rubric)."
         ),
         exercises=EXERCISES,
         grade_exercise=grade_exercise,

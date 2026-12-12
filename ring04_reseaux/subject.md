@@ -1,6 +1,6 @@
-# Ring 04 — Reseaux (Couches Basses) (`ring04_reseaux`)
+# Ring 04 — Reseaux (Couches Basses, IP, Routage & Transport) (`ring04_reseaux`)
 
-> *« De la couche physique au commutateur Ethernet et au decoupage CIDR : chaque bit qui traverse un cable obeit a des lois precises. »*
+> *« De la couche physique et du codage en ligne jusqu'au routage IP, a la fragmentation UDP/TCP et au serveur web HTTP sans etat. »*
 
 ---
 
@@ -10,7 +10,7 @@
 |---|---|
 | **Module** | `ring04_reseaux` |
 | **Anneau** | Ring 04 |
-| **Cours associe** | L2 Informatique UPEC — Reseaux (`fac_cmtm/Reseaux`, `Cours1`..`Cours3_erreurs`, `L2_MAC2021`, CM1-CM3, TD3-TD4) |
+| **Cours associe** | L2 Informatique UPEC — Reseaux (`fac_cmtm/eprel-cours/Reseaux L2` & `L2 Reseaux Couches Basses`, `Cours2`, `Cours3_erreurs`, `L2_MAC2021`, `cours2`–`cours4`, `td4`–`td8`, `td_transport_udp`) |
 | **Langage** | Python 3 (bibliotheque standard uniquement) |
 | **Bareme** | 100 pts obligatoires (`ex00`..`ex04` = 20 pts chacun) + 25 pts bonus (`ex05`) |
 | **XP** | 1200 XP |
@@ -21,19 +21,19 @@
 - Seule la **bibliotheque standard Python 3** est autorisee.
 - **Imports strictement interdits** (statut `FORBIDDEN`) :
   `ipaddress`, `scapy`, `netaddr`, `zlib`, `binascii`.
-  En particulier, dans `ex04`, vous devez manipuler les adresses IPv4 et masques CIDR **par operations binaires** (`&`, `|`, `~`, `<<`, `>>`), sans `ipaddress`.
-- Ne modifiez ni les noms de fichiers ni les signatures des fonctions/classes.
+  En particulier, dans `ex03`, vous devez manipuler les adresses IPv4 et masques CIDR **par operations binaires** (`&`, `|`, `~`, `<<`, `>>`), sans `ipaddress`.
+- Ne modifiez ni les noms de fichiers ni les signatures des fonctions.
 - Chaque exercice est evalue dans un sous-processus isole (timeout : 10 s).
 
 ---
 
-## Exercice 00 — Couche Physique : Debits, Nyquist, Shannon & Latences (20 pts)
+## Exercice 00 — Couche Physique : Nyquist, Shannon, Bauds & Latences (20 pts)
 
 | | |
 |---|---|
 | **Dossier de rendu** | `ex00/` |
 | **Fichier a rendre** | `ex00/physique.py` |
-| **Reference cours** | `Cours2` (Bande passante, Nyquist, Shannon, temps de transmission/propagation) |
+| **Reference cours** | `Cours2.pdf`, `TD1_L2_2020.pdf`, `TD2_L2_2020.pdf` (Ex. 2-5) |
 
 ### Signatures attendues
 
@@ -42,10 +42,11 @@ def db_to_linear(snr_db: float) -> float: ...
 def linear_to_db(snr_linear: float) -> float: ...
 def nyquist_bitrate(bandwidth_hz: float, levels: int) -> float: ...
 def shannon_capacity(bandwidth_hz: float, snr_db: float) -> float: ...
+def modulation_rate(bitrate_bps: float, levels: int) -> float: ...
+def bitrate_from_bauds(bauds: float, levels: int) -> float: ...
 def transmission_time(frame_bits: int, bitrate_bps: float) -> float: ...
 def propagation_time(distance_m: float, speed_mps: float) -> float: ...
 def total_delivery_time(frame_bits: int, bitrate_bps: float, distance_m: float, speed_mps: float) -> float: ...
-def bandwidth_delay_product(bitrate_bps: float, rtt_s: float) -> float: ...
 ```
 
 ### Formules du cours
@@ -58,8 +59,10 @@ def bandwidth_delay_product(bitrate_bps: float, rtt_s: float) -> float: ...
 - **Shannon** (canal bruite, bande passante $W$ Hz, rapport $S/B$ donne en dB) :
   $$C = W \cdot \log_2\!\left(1 + 10^{\text{snr\_db}/10}\right) \quad [\text{bit/s}]$$
   *Exemple du cours* : ligne telephonique $W = 3100\text{ Hz}, \text{SNR} = 30\text{ dB} \Rightarrow C \approx 30\,898\text{ bit/s}$.
+- **Rapidite de modulation (bauds) & debit binaire** (`TD2_L2_2020.pdf` Ex. 2-5) :
+  $$R = \frac{D}{\log_2(V)} \quad [\text{bauds}], \qquad D = R \cdot \log_2(V) \quad [\text{bit/s}]$$
+  *Exemple du TD2 Ex. 5* : $R = 1200\text{ bauds}, V = 16 \Rightarrow D = 4800\text{ bit/s}$.
 - **Temps de transmission** : $T_{\text{trans}} = L / D$ (s) ; **Temps de propagation** : $T_{\text{prop}} = d / v$ (s) ; **Temps total** : $T_{\text{trans}} + T_{\text{prop}}$.
-- **Produit delai-bande passante (BDP)** : $\text{BDP} = D \cdot \text{RTT}$ (en bits).
 
 ---
 
@@ -69,148 +72,106 @@ def bandwidth_delay_product(bitrate_bps: float, rtt_s: float) -> float: ...
 |---|---|
 | **Dossier de rendu** | `ex01/` |
 | **Fichier a rendre** | `ex01/codage_ligne.py` |
-| **Reference cours** | `Cours2` (Codes en bande de base : NRZ, NRZI, biphase/Manchester, 4B/5B) |
+| **Reference cours** | `Cours2.pdf` (pp. 28-34 : NRZ, RZ, NRZI, Miller, Manchester, Manchester diff.), `TD3_L2_2020.pdf` |
 
 ### Signatures attendues
 
 ```python
 def nrz_encode(bits: str) -> list[int]: ...
 def nrz_decode(signal: list[int]) -> str: ...
+def rz_encode(bits: str) -> list[int]: ...
+def rz_decode(signal: list[int]) -> str: ...
 def nrzi_encode(bits: str, init_level: int = -1) -> list[int]: ...
 def nrzi_decode(signal: list[int], init_level: int = -1) -> str: ...
 def manchester_encode(bits: str) -> list[int]: ...
 def manchester_decode(signal: list[int]) -> str: ...
 def diff_manchester_encode(bits: str, init_level: int = -1) -> list[int]: ...
 def diff_manchester_decode(signal: list[int], init_level: int = -1) -> str: ...
-def encode_4b5b(bits: str) -> str: ...
-def decode_4b5b(encoded: str) -> str: ...
+def miller_encode(bits: str, init_level: int = 1) -> list[int]: ...
+def miller_decode(signal: list[int], init_level: int = 1) -> str: ...
 ```
 
 ### Conventions explicites
 
-Les niveaux de signal sont representes par des entiers `+1` et `-1`.
+Les niveaux de signal sont representes par des entiers `+1`, `0` (pour RZ uniquement) et `-1`.
 
 1. **NRZ polaire** : `'1'` $\mapsto$ `+1`, `'0'` $\mapsto$ `-1`.
-2. **NRZI** (niveau initial `init_level`, defaut `-1`) :
+2. **RZ (Return to Zero, `Cours2.pdf` p. 30)** (2 echantillons par bit) :
+   - `'1'` $\mapsto$ `[+1, 0]` ;
+   - `'0'` $\mapsto$ `[-1, 0]`.
+3. **NRZI** (niveau initial `init_level`, defaut `-1`) :
    - `'1'` $\mapsto$ inversion du niveau courant (`level = -level`) ;
    - `'0'` $\mapsto$ maintien du niveau courant.
-3. **Manchester (convention IEEE 802.3)** (2 echantillons par bit) :
+4. **Manchester (convention IEEE 802.3, `Cours2.pdf` p. 33)** (2 echantillons par bit) :
    - `'0'` $\mapsto$ `[+1, -1]` (front descendant) ;
    - `'1'` $\mapsto$ `[-1, +1]` (front montant).
-4. **Manchester differentiel** (2 echantillons par bit, niveau precedent initial `init_level`, defaut `-1`) :
-   - Il y a **toujours** une transition au milieu de chaque periode bit.
-   - `'0'` $\mapsto$ **transition** au debut de la periode : `[-prev, prev]` (le niveau final redevient `prev`).
-   - `'1'` $\mapsto$ **pas de transition** au debut de la periode : `[prev, -prev]` (le niveau final devient `-prev`).
-5. **Table 4B/5B standard (FDDI / Fast Ethernet 100BASE-TX)** :
-
-| 4B | 5B | 4B | 5B | 4B | 5B | 4B | 5B |
-|---|---|---|---|---|---|---|---|
-| `0000` | `11110` | `0100` | `01010` | `1000` | `10010` | `1100` | `11010` |
-| `0001` | `01001` | `0101` | `01011` | `1001` | `10011` | `1101` | `11011` |
-| `0010` | `10100` | `0110` | `01110` | `1010` | `10110` | `1110` | `11100` |
-| `0011` | `10101` | `0111` | `01111` | `1011` | `10111` | `1111` | `11101` |
+5. **Manchester differentiel (`Cours2.pdf` p. 34)** (2 echantillons par bit, niveau precedent initial `init_level`, defaut `-1`) :
+   - Transition systematique au milieu de chaque periode bit.
+   - `'0'` $\mapsto$ **transition** au debut de la periode : `[-prev, prev]` (niveau final `prev`).
+   - `'1'` $\mapsto$ **pas de transition** au debut de la periode : `[prev, -prev]` (niveau final `-prev`).
+6. **Code de Miller (`Cours2.pdf` p. 32)** (2 echantillons par bit, niveau initial `init_level`, defaut `+1`) :
+   - `'1'` : **pas de transition** au debut de la periode, **transition au milieu** : `[prev, -prev]` (puis `prev = -prev`).
+   - `'0'` : **pas de transition au milieu** ; **transition au debut** uniquement si le bit precedent etait aussi `'0'` (`if prev_bit == '0': prev = -prev`), puis `[prev, prev]`.
+   - *Exemple* (`init_level=1`) : `"1001"` $\mapsto$ `[1, -1, -1, -1, 1, 1, 1, -1]`.
 
 ---
 
-## Exercice 02 — Couche Liaison : Framing & Controle d'Erreurs (20 pts)
+## Exercice 02 — Controle d'Erreurs (Parite 2D, CRC) & CSMA/CD Backoff (20 pts)
 
 | | |
 |---|---|
 | **Dossier de rendu** | `ex02/` |
 | **Fichier a rendre** | `ex02/liaison.py` |
-| **Reference cours** | `Cours3_erreurs` (VRC/LRC, CRC), `cours2.pdf` (Checksum Internet, CRC) |
+| **Reference cours** | `Cours3_erreurs.pdf`, `TD4_L2_2020Final.pdf`, `L2_MAC2021.pdf` |
 
 ### Signatures attendues
 
 ```python
-def hdlc_bit_stuff(bits: str) -> str: ...
-def hdlc_bit_destuff(bits: str) -> str: ...
 def parity2d_encode(matrix: list[list[int]]) -> list[list[int]]: ...
 def parity2d_correct(matrix: list[list[int]]) -> tuple[list[list[int]], tuple[int, int] | None]: ...
-def internet_checksum(data: bytes) -> int: ...
-def verify_internet_checksum(data: bytes, checksum: int) -> bool: ...
 def crc_encode(bits: str, generator: str) -> str: ...
 def crc_check(frame: str, generator: str) -> bool: ...
+def beb_window(collisions: int) -> int | None: ...
 ```
 
 ### Conventions explicites
 
-1. **Bit-stuffing HDLC** : apres chaque suite de cinq `'1'` consecutifs, inserer un `'0'`. Au destuffing, retirer le `'0'` suivant cinq `'1'` consecutifs ; lever `ValueError` si un sixieme `'1'` consecutif apparait.
-2. **Parite 2D (VRC / LRC paire)** :
+1. **Parite 2D (VRC / LRC paire)** :
    - `parity2d_encode` prend une matrice $a \times b$ et retourne une matrice $(a+1) \times (b+1)$ dont chaque ligne et chaque colonne a un nombre **pair** de `1` (sans modifier l'entree).
    - `parity2d_correct` prend une matrice $(a+1) \times (b+1)$ :
      - 0 ligne et 0 colonne en erreur $\rightarrow$ `(donnees_a_x_b, None)`.
      - exactement 1 ligne `r` et 1 colonne `c` en erreur $\rightarrow$ corriger `(r, c)` et retourner `(donnees_a_x_b, (r, c))`.
      - tout autre cas d'erreur $\rightarrow$ lever `ValueError`.
-3. **Checksum Internet 16 bits (RFC 1071)** :
-   - Si `len(data)` est impair, ajouter un octet `0x00` a la fin.
-   - Additionner les mots de 16 bits big-endian ; tant que `total > 0xFFFF`, replier les retenues (`total = (total & 0xFFFF) + (total >> 16)`).
-   - Retourner le complement a 1 sur 16 bits : `(~total) & 0xFFFF`.
-4. **CRC sur chaines binaires** : `crc_encode(bits, generator)` calcule le reste $R$ sur $r = \text{len(generator)} - 1$ bits (division dans $\mathbb{F}_2[X]$ de `bits + '0' * r` par `generator`) et retourne `bits + R`.
+2. **CRC sur chaines binaires** : `crc_encode(bits, generator)` calcule le reste $R$ sur $r = \text{len(generator)} - 1$ bits (division dans $\mathbb{F}_2[X]$ de `bits + '0' * r` par `generator`) et retourne `bits + R`.
+3. **Binary Exponential Backoff CSMA/CD (`beb_window`, `L2_MAC2021.pdf`)** :
+   - Pour $1 \le n \le 15$ collisions : $k = \min(n, 10)$, retourne la borne superieure $2^k - 1$ (entier) de l'intervalle de tirage $[0, 2^k - 1]$.
+   - Pour $n \ge 16$ collisions : abandon de la transmission, retourner `None`.
+   - Pour $n \le 0$ : lever `ValueError`.
 
 ---
 
-## Exercice 03 — Couche MAC : ALOHA & CSMA/CD (20 pts)
+## Exercice 03 — IPv4/CIDR, Tables de Routage & Vecteur de Distance (20 pts)
 
 | | |
 |---|---|
 | **Dossier de rendu** | `ex03/` |
-| **Fichier a rendre** | `ex03/mac_layer.py` |
-| **Reference cours** | `L2_MAC2021` (ALOHA, Slotted ALOHA, CSMA/CD, Backoff BEB) |
+| **Fichier a rendre** | `ex03/routage.py` |
+| **Reference cours** | `cours3.pdf`, `td4.pdf`, `corrige_td_ip 1.pdf`, `td5.pdf`, `corrige_td5.pdf` |
 
 ### Signatures attendues
 
 ```python
-def pure_aloha_throughput(g: float) -> float: ...
-def slotted_aloha_throughput(g: float) -> float: ...
-def csma_cd_min_frame_bits(distance_m: float, speed_mps: float, bitrate_bps: float) -> float: ...
-def csma_cd_efficiency(t_prop: float, t_trans: float) -> float: ...
-def beb_window(collisions: int) -> tuple[int, int] | None: ...
-```
-
-### Formules & conventions explicites
-
-- **ALOHA pur** : $S = G \cdot e^{-2G}$ (maximum $1/(2e) \approx 18{,}4\%$ pour $G = 0{,}5$).
-- **Slotted ALOHA** : $S = G \cdot e^{-G}$ (maximum $1/e \approx 36{,}8\%$ pour $G = 1$).
-- **Taille minimale de trame CSMA/CD** : $L_{\min} = 2 \cdot \tau \cdot D = 2 \cdot (d / v) \cdot D$ bits.
-- **Efficacite du canal CSMA/CD** : avec $a = T_{\text{prop}} / T_{\text{trans}}$,
-  $$\eta = \frac{1}{1 + 5a}$$
-- **Binary Exponential Backoff (BEB, IEEE 802.3 / cours MAC)** :
-  - Pour $1 \le n \le 15$ collisions : $k = \min(n, 10)$, fenetre de tirage `(0, 2**k - 1)`.
-  - Pour $n \ge 16$ collisions : abandon de la transmission, retourner `None`.
-  - Pour $n < 1$ : lever `ValueError`.
-
----
-
-## Exercice 04 — Trames Ethernet & Sous-reseaux IPv4/CIDR (20 pts)
-
-| | |
-|---|---|
-| **Dossier de rendu** | `ex04/` |
-| **Fichier a rendre** | `ex04/ethernet_ip.py` |
-| **Reference cours** | `cours2.pdf`, `cours3.pdf`, `td3`, `td4` (`corrige_td_ip`) |
-
-### Signatures attendues
-
-```python
-def parse_mac(mac: str) -> bytes: ...
-def classify_mac(mac: str) -> str: ...
-def build_ethernet_frame(dst_mac: str, src_mac: str, ethertype: int, payload: bytes) -> bytes: ...
 def ip_to_int(ip: str) -> int: ...
 def int_to_ip(value: int) -> str: ...
 def cidr_info(cidr: str) -> dict: ...
 def same_subnet(ip1: str, ip2: str, prefix: int) -> bool: ...
-def vlsm_allocate(base_cidr: str, host_counts: list[int]) -> list[str]: ...
+def route_lookup(ip: str, table: list[tuple[str, str, str]]) -> tuple[str, str] | None: ...
+def distance_vector(graph: dict[str, dict[str, int]]) -> dict[str, dict[str, tuple[int, str | None]]]: ...
 ```
 
 ### Conventions explicites
 
-1. **Adresses MAC** : accepter les separateurs `:` ou `-` (insensible a la casse), exactement 6 octets hexadecimaux de 2 chiffres.
-   - `classify_mac` : `"broadcast"` pour `ff:ff:ff:ff:ff:ff`, `"multicast"` si le bit de poids faible du premier octet vaut `1` (et non broadcast), `"unicast"` sinon.
-2. **Trame Ethernet II** (`build_ethernet_frame`, sans FCS) :
-   - Ordre reel : `MAC_dst (6 o) | MAC_src (6 o) | EtherType (2 o big-endian) | payload (46..1500 o)`.
-   - Si `len(payload) < 46`, padder a droite avec `b"\x00"` jusqu'a 46 octets (trame minimale 60 octets hors FCS). Lever `ValueError` si `len(payload) > 1500` ou `ethertype` hors `[0, 0xFFFF]`.
-3. **IPv4 / CIDR (sans `ipaddress`)** :
+1. **IPv4 / CIDR (sans `ipaddress`)** :
    - `cidr_info("192.168.10.77/26")` retourne :
      ```python
      {
@@ -225,37 +186,92 @@ def vlsm_allocate(base_cidr: str, host_counts: list[int]) -> list[str]: ...
      ```
    - Pour `/31` et `/32`, `first_host` et `last_host` valent `None`, et `num_hosts` vaut `0`.
    - *Exemples du TD4* : `85.170.85.171/20` $\rightarrow$ reseau `85.170.80.0` ; `170.85.170.85` et `170.85.171.85` sont dans le meme `/23` mais pas le meme `/24`.
-4. **VLSM (`vlsm_allocate(base_cidr, host_counts)`)** :
-   - Trier les besoins du plus grand au plus petit (tri stable en cas d'egalite), calculer pour chaque besoin $h > 0$ la plus petite puissance de 2 superieure ou egale a $h + 2$ (au moins 4 adresses, soit `/30`), allouer sequentiellement depuis l'adresse reseau de `base_cidr` en respectant l'alignement binaire, et retourner la liste des chaines CIDR dans **l'ordre d'origine** de `host_counts`.
-   - Lever `ValueError` si un besoin est $\le 0$ ou si le bloc `base_cidr` ne suffit pas.
+2. **Table de routage (`route_lookup`)** :
+   - Chaque entree de `table` est `(cidr_or_star, next_hop, iface)`.
+   - `"*"` et `"0.0.0.0/0"` representent la route par defaut (longueur de prefixe `0`).
+   - Applique la regle du **plus long prefixe (Longest Prefix Match)** et retourne `(next_hop, iface)`, ou `None` si aucune route ne correspond.
+3. **Vecteur de distance (`distance_vector`, `td5.pdf` & `corrige_td5.pdf`)** :
+   - `graph` est un dictionnaire `{routeur: {voisin: cout}}` des liens directs (couts strictement positifs).
+   - Iterer l'equation de Bellman-Ford $d_x(y) = \min_w (c(x, w) + d_w(y))$ jusqu'au **point fixe**.
+   - Retourner `{routeur: {dest: (cout, next_hop)}}` avec `(0, None)` pour `dest == routeur`. En cas d'egalite de cout, preferer le voisin lexicographiquement minimal.
+   - *Exemple du TD5 (routeurs A-E)* : `d_A(E) = (6, 'C')`, `d_B(E) = (3, 'D')`, `d_E(A) = (6, 'D')`.
 
 ---
 
-## Exercice 05 (BONUS) — Simulateur de Switch Ethernet & Table CAM (25 pts)
+## Exercice 04 — Ethernet, Fragmentation IPv4, UDP & TCP (20 pts)
+
+| | |
+|---|---|
+| **Dossier de rendu** | `ex04/` |
+| **Fichier a rendre** | `ex04/transport_frag.py` |
+| **Reference cours** | `cours2.pdf`, `cours3.pdf`, `cours4.pdf`, `td7.pdf` (Q2, Q5), `td_transport_udp.pdf` & `td_transport_udp_corrige.pdf` |
+
+### Signatures attendues
+
+```python
+def parse_mac(mac: str) -> bytes: ...
+def is_broadcast_mac(mac: str) -> bool: ...
+def build_ethernet_frame(dst_mac: str, src_mac: str, ethertype: int, payload: bytes) -> bytes: ...
+def build_udp_header(src_port: int, dst_port: int, payload_len: int) -> dict[str, int]: ...
+def ipv4_fragment(payload_len: int, mtu: int = 1500, ip_header_len: int = 20) -> list[dict[str, int]]: ...
+def tcp_segment_plan(data_len: int, mss: int = 1460, client_isn: int = 10000, server_isn: int = 3030) -> dict: ...
+```
+
+### Conventions explicites
+
+1. **Adresses MAC & Trame Ethernet II** :
+   - `parse_mac` accepte `:` ou `-` (insensible a la casse), exactement 6 octets hexadecimaux de 2 chiffres.
+   - `is_broadcast_mac` retourne `True` pour `ff:ff:ff:ff:ff:ff` (apres validation du format MAC).
+   - `build_ethernet_frame` : `MAC_dst (6 o) | MAC_src (6 o) | EtherType (2 o big-endian) | payload (46..1500 o)`, padding a droite par `0x00` si `len(payload) < 46`. Lever `ValueError` si `len(payload) > 1500` ou `ethertype` hors `[0, 0xFFFF]`.
+2. **En-tete UDP (`build_udp_header`)** :
+   - Retourne `{"src_port": src_port, "dst_port": dst_port, "length": 8 + payload_len, "header_len": 8}`.
+   - Lever `ValueError` si un port est hors `[0, 65535]` ou `payload_len` hors `[0, 65527]`.
+3. **Fragmentation IPv4 (`ipv4_fragment`, `td_transport_udp.pdf`)** :
+   - Taille maximale de donnees par fragment (multiple de 8 octets) : `max_data = ((mtu - ip_header_len) // 8) * 8`.
+   - Chaque fragment est `{"offset_units": offset_bytes // 8, "mf": 1 ou 0, "data_len": n, "total_len": ip_header_len + n}`.
+   - *Exemple du TD UDP* : 2000 octets de donnees + 8 octets d'en-tete UDP = `payload_len=2008` avec `mtu=1500`, `ip_header_len=20` :
+     - Fragment 1 : `{"offset_units": 0, "mf": 1, "data_len": 1480, "total_len": 1500}`
+     - Fragment 2 : `{"offset_units": 185, "mf": 0, "data_len": 528, "total_len": 548}`
+   - Si `payload_len == 0`, retourne un unique fragment `{"offset_units": 0, "mf": 0, "data_len": 0, "total_len": ip_header_len}`.
+4. **Planification TCP (`tcp_segment_plan`, `td7.pdf` Q2 & Q5)** :
+   - Handshake 3-way : `syn = {"seq": client_isn}`, `syn_ack = {"seq": server_isn, "ack": client_isn + 1}`, `ack = {"seq": client_isn + 1, "ack": server_isn + 1}`.
+   - Decoupe `data_len` en segments de taille maximale `mss` : liste de tuples `(seq, ack, length)` avec `ack = server_isn + 1` et `seq` partant de `client_isn + 1`.
+   - `final_ack = client_isn + 1 + data_len`.
+
+---
+
+## Exercice 05 (BONUS) — Protocole HTTP/1.1 & Routeur URL Morpion sans etat (25 pts)
 
 | | |
 |---|---|
 | **Dossier de rendu** | `ex05/` |
-| **Fichier a rendre** | `ex05/switch_sim.py` |
-| **Reference cours** | `cours2.pdf` (Commutateur Ethernet, apprentissage MAC, table CAM) |
+| **Fichier a rendre** | `ex05/http_morpion.py` |
+| **Reference cours** | `td8.pdf` (Serveur Web HTTP/1.1, Q4-Q6 Morpion sans etat dans l'URL) |
 
-### Classe attendue
+### Signatures attendues
 
 ```python
-class EthernetSwitch:
-    def __init__(self, ports: list[int], ttl: float = 300.0) -> None: ...
-    def purge_expired(self, now: float) -> list[str]: ...
-    def get_cam_table(self, now: float | None = None) -> dict[str, int]: ...
-    def process_frame(self, ingress_port: int, src_mac: str, dst_mac: str, now: float) -> tuple[str, list[int]]: ...
+def parse_http_request(raw: str) -> dict: ...
+def build_http_response(status_code: int, reason: str, body: str, content_type: str = "text/html; charset=utf-8") -> str: ...
+def parse_morpion_url(path: str) -> dict: ...
+def render_morpion_html(state: dict) -> str: ...
 ```
 
-### Regles de fonctionnement
+### Specifications & conventions (TD8)
 
-1. **Normalisation** : les adresses MAC sont normalisees en minuscules (`aa:bb:cc:dd:ee:ff`). Lever `ValueError` si `ingress_port` n'est pas dans les ports du switch ou si une adresse MAC est invalide.
-2. **Vieillissement (Aging)** : une entree CAM expire lorsque `now - last_seen > ttl` (strictement superieur a `ttl`).
-3. **Apprentissage** : a chaque trame, apres purge des entrees expirees a `now`, enregistrer ou rafraichir `src_mac -> (ingress_port, now)` **uniquement si `src_mac` est unicast** (jamais d'apprentissage pour broadcast ou multicast).
-4. **Decision de commutation** :
-   - Si `dst_mac` est **broadcast** ou **multicast** $\rightarrow$ `("flood", sorted(p for p in ports if p != ingress_port))`.
-   - Si `dst_mac` est dans la table CAM sur le **meme port** que `ingress_port` $\rightarrow$ `("filter", [])`.
-   - Si `dst_mac` est dans la table CAM sur un autre port `p` $\rightarrow$ `("forward", [p])`.
-   - Si `dst_mac` est **inconnue** $\rightarrow$ `("flood", sorted(p for p in ports if p != ingress_port))`.
+1. **`parse_http_request(raw)`** :
+   - Decoupe sur `\r\n` (en s'arretant a la premiere ligne vide `\r\n\r\n` qui separe en-tetes et corps).
+   - Premiere ligne : `METHOD PATH VERSION` (exactement 3 champs separes par un espace, `VERSION` commencant par `"HTTP/"`).
+   - En-tetes suivants : `Nom: Valeur`, stockes avec les noms en **minuscules** et valeurs nettoyees (`.strip()`).
+   - Retourne `{"method": ..., "path": ..., "version": ..., "headers": {...}}`. Lever `ValueError` sur requete mal formee.
+2. **`build_http_response(status_code, reason, body, content_type=...)`** :
+   - Construit une reponse HTTP/1.1 avec separateurs `\r\n`, `Content-Type`, `Content-Length` egal a **`len(body.encode("utf-8"))`** (en octets UTF-8, pas en caracteres !), ligne vide `\r\n\r\n`, puis `body`.
+   - Lever `ValueError` si `status_code` hors `[100, 599]` ou `reason` vide.
+3. **`parse_morpion_url(path)`** (`td8.pdf` Q6) :
+   - Format attendu : `/morpion/<turn>/<c0>/<c1>/<c2>/<c3>/<c4>/<c5>/<c6>/<c7>/<c8>` (slash final optionnel).
+   - `turn` doit valoir `"X"` ou `"O"` ; chaque case `c0..c8` doit valoir `"X"`, `"O"` ou `"_"`. Lever `ValueError` sinon.
+   - Calcule l'etat de la partie (8 alignements gagnants) :
+     - `{"turn": turn, "board": [c0..c8], "winner": "X"|"O"|None, "status": "win"|"draw"|"ongoing"}`.
+4. **`render_morpion_html(state)`** :
+   - Genere une page HTML minimale pour `state`.
+   - Lorsque `state["status"] == "ongoing"`, chaque case vide (`"_"`) a l'indice `i` doit proposer un lien `<a href="/morpion/<next_turn>/...">` correspondant au coup du joueur courant en `i` (avec bascule du tour `"X" <-> "O"`).

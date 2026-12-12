@@ -5,7 +5,7 @@ EXERCISES := \
 	ex02/lois_usuelles.py \
 	ex03/couples_va.py \
 	ex04/covariance.py \
-	ex05/monte_carlo.py
+	ex05/series_et_modeles.py
 
 .PHONY: all check grade clean help
 

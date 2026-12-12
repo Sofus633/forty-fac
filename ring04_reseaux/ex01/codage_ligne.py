@@ -1,4 +1,4 @@
-"""Ring 04 - ex01: Codage en ligne (NRZ, NRZI, Manchester, Manchester diff., 4B/5B)."""
+"""Ring 04 - ex01: Codage en ligne (NRZ, RZ, NRZI, Manchester, Manchester diff., Miller)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,22 @@ def nrz_decode(signal: list[int]) -> str:
     raise NotImplementedError("TODO")
 
 
+def rz_encode(bits: str) -> list[int]:
+    """Codage RZ (Return to Zero, Cours2 p. 30) : '1' -> [+1, 0], '0' -> [-1, 0].
+
+    Leve ValueError si `bits` contient un caractere autre que '0' ou '1'.
+    """
+    raise NotImplementedError("TODO")
+
+
+def rz_decode(signal: list[int]) -> str:
+    """Decodage RZ (Cours2 p. 30) : [+1, 0] -> '1', [-1, 0] -> '0'.
+
+    Leve ValueError si la longueur est impaire ou si une paire est invalide.
+    """
+    raise NotImplementedError("TODO")
+
+
 def nrzi_encode(bits: str, init_level: int = -1) -> list[int]:
     """Codage NRZI : '1' inverse le niveau courant, '0' maintient le niveau courant.
 
@@ -33,7 +49,7 @@ def nrzi_decode(signal: list[int], init_level: int = -1) -> str:
 
 
 def manchester_encode(bits: str) -> list[int]:
-    """Codage Manchester (convention IEEE 802.3) :
+    """Codage Manchester (convention IEEE 802.3, Cours2 p. 33) :
     - '0' -> [+1, -1] (front descendant)
     - '1' -> [-1, +1] (front montant)
     """
@@ -49,7 +65,7 @@ def manchester_decode(signal: list[int]) -> str:
 
 
 def diff_manchester_encode(bits: str, init_level: int = -1) -> list[int]:
-    """Codage Manchester differentiel :
+    """Codage Manchester differentiel (Cours2 p. 34) :
     - Transition systematique au milieu de chaque periode bit.
     - '0' : transition au debut de la periode bit (premier demi-bit = -prev).
     - '1' : pas de transition au debut de la periode bit (premier demi-bit = prev).
@@ -65,17 +81,20 @@ def diff_manchester_decode(signal: list[int], init_level: int = -1) -> str:
     raise NotImplementedError("TODO")
 
 
-def encode_4b5b(bits: str) -> str:
-    """Encode une chaine binaire (multiple de 4) selon la table 4B/5B standard (FDDI/Fast Ethernet).
-
-    Leve ValueError si la longueur n'est pas multiple de 4 ou si un caractere est invalide.
+def miller_encode(bits: str, init_level: int = 1) -> list[int]:
+    """Codage de Miller (Delay Modulation, Cours2 p. 32) :
+    - '1' : pas de transition au debut, transition au milieu ([prev, -prev]).
+    - '0' : pas de transition au milieu ; transition au debut uniquement si le bit
+      precedent etait aussi '0'.
+    Leve ValueError si init_level not in (-1, 1) ou si `bits` est invalide.
     """
     raise NotImplementedError("TODO")
 
 
-def decode_4b5b(encoded: str) -> str:
-    """Decode une chaine binaire (longueur multiple de 5) selon la table 4B/5B standard.
+def miller_decode(signal: list[int], init_level: int = 1) -> str:
+    """Decodage de Miller (Cours2 p. 32).
 
-    Leve ValueError si la longueur n'est pas multiple de 5 ou si un symbole 5 bits est invalide.
+    Leve ValueError si la longueur est impaire, si init_level est invalide,
+    ou si le signal ne respecte pas les regles de transition de Miller.
     """
     raise NotImplementedError("TODO")

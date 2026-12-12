@@ -1,5 +1,6 @@
 package ex04;
 
+import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,19 +17,31 @@ public final class AnalyseEtudiants {
         throw new UnsupportedOperationException("TODO");
     }
 
-    public static Map<String, Double> moyenneParGroupe(List<Etudiant> etudiants) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
     public static Optional<Etudiant> majorDePromotion(List<Etudiant> etudiants) {
         throw new UnsupportedOperationException("TODO");
     }
 
-    public static List<String> matieresUniquesTriees(List<Etudiant> etudiants) {
+    public static List<Etudiant> topNAdmis(List<Etudiant> etudiants, int n) {
         throw new UnsupportedOperationException("TODO");
     }
 
-    public static String resumeAdmis(List<Etudiant> etudiants) {
+    public static Map<Boolean, List<Etudiant>> repartirAdmis(List<Etudiant> etudiants) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    public static DoubleSummaryStatistics statistiquesMoyennes(List<Etudiant> etudiants) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    public static boolean aUnEchec(List<Etudiant> etudiants) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    public static boolean tousAdmis(List<Etudiant> etudiants) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    public static long compterGroupe(List<Etudiant> etudiants, String groupe) {
         throw new UnsupportedOperationException("TODO");
     }
 }

@@ -1,22 +1,6 @@
-"""Ring 04 - ex02: Couche Liaison - Framing HDLC, Parite 2D, Checksum Internet & CRC."""
+"""Ring 04 - ex02: Controle d'erreurs (Parite 2D, CRC) & CSMA/CD Backoff."""
 
 from __future__ import annotations
-
-
-def hdlc_bit_stuff(bits: str) -> str:
-    """Bit-stuffing HDLC : insere un '0' immediatement apres chaque suite de cinq '1' consecutifs.
-
-    Leve ValueError si `bits` contient autre chose que '0' ou '1'.
-    """
-    raise NotImplementedError("TODO")
-
-
-def hdlc_bit_destuff(bits: str) -> str:
-    """Bit-destuffing HDLC : retire le '0' insere apres cinq '1' consecutifs.
-
-    Leve ValueError si six '1' consecutifs apparaissent ou si un caractere est invalide.
-    """
-    raise NotImplementedError("TODO")
 
 
 def parity2d_encode(matrix: list[list[int]]) -> list[list[int]]:
@@ -39,16 +23,6 @@ def parity2d_correct(matrix: list[list[int]]) -> tuple[list[list[int]], tuple[in
     raise NotImplementedError("TODO")
 
 
-def internet_checksum(data: bytes) -> int:
-    """Calcule le Checksum Internet 16 bits en complement a 1 (RFC 1071)."""
-    raise NotImplementedError("TODO")
-
-
-def verify_internet_checksum(data: bytes, checksum: int) -> bool:
-    """Retourne True si `checksum` correspond au Checksum Internet 16 bits de `data`."""
-    raise NotImplementedError("TODO")
-
-
 def crc_encode(bits: str, generator: str) -> str:
     """Calcule le reste CRC sur `bits` avec le polynome `generator` (ex: '10011')
     et retourne la trame complete `bits + remainder`.
@@ -60,4 +34,14 @@ def crc_encode(bits: str, generator: str) -> str:
 
 def crc_check(frame: str, generator: str) -> bool:
     """Retourne True si la division de `frame` par `generator` dans F_2[X] donne un reste nul."""
+    raise NotImplementedError("TODO")
+
+
+def beb_window(collisions: int) -> int | None:
+    """Fenetre maximale du Binary Exponential Backoff CSMA/CD (L2_MAC2021).
+
+    Pour 1 <= collisions <= 15 : k = min(collisions, 10), retourne 2^k - 1.
+    Pour collisions >= 16 : abandon de la transmission, retourne None.
+    Leve ValueError si collisions <= 0.
+    """
     raise NotImplementedError("TODO")

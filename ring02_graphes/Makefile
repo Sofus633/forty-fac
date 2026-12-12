@@ -1,11 +1,11 @@
 PYTHON := python3
 EXERCISES := \
 	ex00/relations.py \
-	ex01/representations.py \
-	ex02/parcours.py \
-	ex03/dag_cfc.py \
-	ex04/chemins_arbres.py \
-	ex05/euler_coloration.py
+	ex01/ordres_hasse.py \
+	ex02/representations.py \
+	ex03/connexite_arbres.py \
+	ex04/orientes_dag.py \
+	ex05/arborescences.py
 
 .PHONY: all check grade clean help
 

@@ -36,14 +36,14 @@ FORBIDDEN_IMPORTS = {
 EXERCISES: List[ExerciseSpec] = [
     ExerciseSpec(
         ex_id="ex00",
-        title="Theorie de l'Information & Codage de Huffman",
+        title="Compression : Huffman, Huffman Canonique & LZ77",
         files=["ex00/huffman.py"],
         points=20,
         is_bonus=False,
         hints=[
-            "Entropie H(S) = -sum(p_i * math.log2(p_i)) sur les frequences strictement positives ; Kraft = sum(2**(-l)).",
-            "Pour Huffman, utilisez heapq avec un compteur de bris d'egalite (poids, id_noeud, noeud) pour fusionner les deux plus petits poids.",
-            "N'oubliez pas les cas limites : texte vide -> {}, un seul symbole distinct -> {sym: '0'}, et ValueError si huffman_decode laisse des bits non consommes.",
+            "Pour Huffman, utilisez heapq avec un compteur de bris d'egalite (poids, id_noeud, noeud) ; taux de compression = compressed_bits / original_bits.",
+            "Huffman canonique : triez par (longueur, symbole), code = 0 pour le premier puis code = (code + 1) << (l - l_prev) formate sur l bits.",
+            "LZ77 (TD9) : cherchez le plus long match entierement dans la fenetre d'historique (sans chevauchement), en preferant la plus petite distance en cas d'egalite.",
         ],
     ),
     ExerciseSpec(
@@ -72,14 +72,14 @@ EXERCISES: List[ExerciseSpec] = [
     ),
     ExerciseSpec(
         ex_id="ex03",
-        title="Arithmetique Modulaire",
+        title="Arithmetique Modulaire CCC",
         files=["ex03/arith_mod.py"],
         points=20,
         is_bonus=False,
         hints=[
-            "Euclide etendu iteratif : maintenez (old_r, r), (old_s, s), (old_t, t) ; assurez g >= 0 en inversant les signes si besoin.",
+            "Euclide etendu iteratif : maintenez (old_r, r), (old_s, s), (old_t, t) ; assurez g >= 0. lcm(a, b) = abs(a * b) // g et carmichael_lambda(p, q) = lcm(p - 1, q - 1).",
             "Pour mod_pow(base, exp, mod) sans pow(a, b, m) : res = 1 % mod, b = base % mod ; tant que exp > 0, si exp & 1 alors res = (res * b) % mod, puis b = (b * b) % mod et exp >>= 1.",
-            "Pour CRT : M = produit(moduli), M_i = M // m_i, y_i = mod_inv(M_i, m_i), x = sum(r_i * M_i * y_i) % M.",
+            "solve_linear_congruence(a, b, n) = (mod_inv(a, n) * b) % n ; mod_inv_fermat(a, p) = mod_pow(a, p - 2, p).",
         ],
     ),
     ExerciseSpec(
@@ -216,26 +216,32 @@ _RUNNER_SCRIPT = textwrap.dedent(
             return
         raise AssertionError(f"expected {exc_type.__name__} to be raised, got {res!r}")
 
-    # ---------------- ex00: Huffman ----------------
+    # ---------------- ex00: Huffman, Canonique & LZ77 ----------------
     if ex_id == "ex00":
-        def t_entropy():
-            assert_close(mod.shannon_entropy({"A": 1, "B": 1}), 1.0, label="uniform 2")
-            assert_close(mod.shannon_entropy({"A": 4, "B": 4, "C": 4, "D": 4}), 2.0, label="uniform 4")
-            assert_close(mod.shannon_entropy({"A": 5, "B": 2, "R": 2, "C": 1, "D": 1}), 2.040373393688496, tol=1e-5, label="ABRACADABRA")
-            assert_close(mod.shannon_entropy({"A": 10}), 0.0, label="single symbol")
-            assert_close(mod.shannon_entropy({}), 0.0, label="empty")
-            assert_close(mod.shannon_entropy({"A": 1, "B": 0, "C": -2}), 0.0, label="non-positive ignored")
+        def t_ratio_prefix_avg():
+            assert_close(mod.compression_ratio(33, 23), 23 / 33, label="ABRACADABRA ratio")
+            assert_close(mod.compression_ratio(100, 50), 0.5, label="50% ratio")
+            assert_close(mod.compression_ratio(100, 0), 0.0, label="0 compressed")
+            assert_raises(ValueError, mod.compression_ratio, 0, 10)
+            assert_raises(ValueError, mod.compression_ratio, -8, 4)
+            assert_raises(ValueError, mod.compression_ratio, 10, -1)
 
-        def t_prefix_kraft():
             assert_eq(mod.is_prefix_code({"A": "0", "B": "10", "C": "11"}), True, "valid prefix")
             assert_eq(mod.is_prefix_code({"A": "0", "B": "01", "C": "11"}), False, "0 is prefix of 01")
             assert_eq(mod.is_prefix_code({"A": "0", "B": "0"}), False, "duplicate codeword")
             assert_eq(mod.is_prefix_code({"A": ""}), False, "empty codeword")
             assert_eq(mod.is_prefix_code({"A": "02"}), False, "non-binary codeword")
             assert_eq(mod.is_prefix_code({}), True, "empty dict")
-            assert_close(mod.kraft_sum([1, 2, 2]), 1.0, label="kraft tight")
-            assert_close(mod.kraft_sum([2, 2, 2]), 0.75, label="kraft < 1")
-            assert_close(mod.average_code_length({"A": 5, "B": 2, "R": 2, "C": 1, "D": 1}, {"A": "0", "C": "100", "D": "101", "B": "110", "R": "111"}), 23 / 11, tol=1e-6, label="avg len")
+            assert_close(
+                mod.average_code_length(
+                    {"A": 5, "B": 2, "R": 2, "C": 1, "D": 1},
+                    {"A": "0", "C": "100", "D": "101", "B": "110", "R": "111"},
+                ),
+                23 / 11,
+                tol=1e-6,
+                label="avg len",
+            )
+            assert_close(mod.average_code_length({}, {}), 0.0, label="avg len empty")
 
         def _optimal_huffman_bits(text):
             import heapq
@@ -260,12 +266,11 @@ _RUNNER_SCRIPT = textwrap.dedent(
             codes = mod.build_huffman_codes(text)
             assert_eq(set(codes.keys()), set(text), "alphabet keys")
             assert_eq(mod.is_prefix_code(codes), True, "must be prefix code")
-            assert mod.kraft_sum([len(c) for c in codes.values()]) <= 1.0 + 1e-9, "Kraft inequality violated"
             enc = mod.huffman_encode(text, codes)
             assert_eq(len(enc), 23, "ABRACADABRA optimal bit length is 23")
             assert_eq(mod.huffman_decode(enc, codes), text, "lossless round-trip")
 
-        def t_huffman_optimality_and_roundtrip():
+        def t_huffman_optimality_and_edges():
             samples = [
                 "aaaaabbbbcccdde",
                 "the quick brown fox jumps over the lazy dog 0123456789",
@@ -280,23 +285,73 @@ _RUNNER_SCRIPT = textwrap.dedent(
                 opt = _optimal_huffman_bits(s)
                 assert_eq(len(enc), opt, f"optimal bits for {s[:10]!r}")
                 assert_eq(mod.huffman_decode(enc, codes), s, f"decode for {s[:10]!r}")
-
-        def t_huffman_edge_cases():
             assert_eq(mod.build_huffman_codes(""), {}, "empty text")
             assert_eq(mod.huffman_encode("", {}), "", "encode empty")
             assert_eq(mod.huffman_decode("", {}), "", "decode empty")
-            single = mod.build_huffman_codes("XXXXX")
-            assert_eq(len(single["X"]), 1, "single char code len 1")
-            enc = mod.huffman_encode("XXXXX", single)
-            assert_eq(mod.huffman_decode(enc, single), "XXXXX", "single char round-trip")
             assert_raises(ValueError, mod.huffman_decode, "101", {"A": "0", "B": "10"})
             assert_raises(ValueError, mod.huffman_decode, "012", {"A": "0", "B": "1"})
 
-        run_test("shannon_entropy", t_entropy)
-        run_test("prefix_kraft_avg", t_prefix_kraft)
+        def t_canonical_huffman():
+            # poly2.pdf section 2.6 example
+            canon = mod.canonical_huffman_codes({"D": 3, "B": 2, "C": 3, "A": 1})
+            assert_eq(canon, {"A": "0", "B": "10", "C": "110", "D": "111"}, "poly2 canonical")
+            assert_eq(mod.is_prefix_code(canon), True, "canonical is prefix code")
+            # Tie-breaking by symbol name
+            assert_eq(mod.canonical_huffman_codes({}), {}, "empty canonical")
+            canon_ok = mod.canonical_huffman_codes({"A": 1, "B": 3, "C": 3, "D": 3, "R": 3})
+            assert_eq(
+                canon_ok,
+                {"A": "0", "B": "100", "C": "101", "D": "110", "R": "111"},
+                "ABRACADABRA canonical",
+            )
+            assert_raises(ValueError, mod.canonical_huffman_codes, {"A": 0, "B": 1})
+            assert_raises(
+                ValueError,
+                mod.canonical_huffman_codes,
+                {"E": 3, "A": 1, "C": 3, "B": 2, "D": 3},
+            )
+
+        def t_lz77_td9():
+            # TD9 exact example with window_size=4
+            td9_tokens = mod.lz77_encode("BCCBCCACCBC", window_size=4)
+            assert_eq(
+                td9_tokens,
+                [(0, 0, "B"), (0, 0, "C"), (1, 1, "B"), (3, 2, "A"), (3, 2, "B"), (2, 1, None)],
+                "TD9 BCCBCCACCBC window=4",
+            )
+            assert_eq(mod.lz77_decode(td9_tokens), "BCCBCCACCBC", "TD9 decode")
+
+            # Unlimited window (window_size=None)
+            unlim = mod.lz77_encode("BCCBCCACCBC")
+            assert_eq(
+                unlim,
+                [(0, 0, "B"), (0, 0, "C"), (1, 1, "B"), (3, 2, "A"), (6, 4, None)],
+                "BCCBCCACCBC unlimited",
+            )
+            assert_eq(mod.lz77_decode(unlim), "BCCBCCACCBC", "unlimited decode")
+
+            # TD9 second example: ABCDABCDABCD with window_size=4
+            tok2 = mod.lz77_encode("ABCDABCDABCD", window_size=4)
+            assert_eq(
+                tok2,
+                [(0, 0, "A"), (0, 0, "B"), (0, 0, "C"), (0, 0, "D"), (4, 4, "A"), (4, 3, None)],
+                "TD9 ABCDABCDABCD",
+            )
+            assert_eq(mod.lz77_decode(tok2), "ABCDABCDABCD", "ABCDABCDABCD decode")
+
+            # Edge cases & validation
+            assert_eq(mod.lz77_encode(""), [], "empty encode")
+            assert_eq(mod.lz77_decode([]), "", "empty decode")
+            assert_raises(ValueError, mod.lz77_encode, "ABC", 0)
+            assert_raises(ValueError, mod.lz77_encode, "ABC", -3)
+            assert_raises(ValueError, mod.lz77_decode, [(5, 1, "A")])
+            assert_raises(ValueError, mod.lz77_decode, [(0, 0, None)])
+
+        run_test("ratio_prefix_avg", t_ratio_prefix_avg)
         run_test("huffman_abracadabra_td", t_huffman_abracadabra)
-        run_test("huffman_optimality_roundtrip", t_huffman_optimality_and_roundtrip)
-        run_test("huffman_edge_cases", t_huffman_edge_cases)
+        run_test("huffman_optimality_edges", t_huffman_optimality_and_edges)
+        run_test("canonical_huffman_poly2", t_canonical_huffman)
+        run_test("lz77_td9", t_lz77_td9)
 
     # ---------------- ex01: Hamming(7,4) & SECDED ----------------
     elif ex_id == "ex01":
@@ -439,31 +494,48 @@ _RUNNER_SCRIPT = textwrap.dedent(
             assert_raises(ValueError, mod.mod_pow, 2, -1, 5)
             assert_raises(ValueError, mod.mod_pow, 2, 3, 0)
 
-        def t_crt():
-            x, M = mod.crt([2, 3, 2], [3, 5, 7])
-            assert_eq((x, M), (23, 105), "classic Sunzi CRT")
-            x2, M2 = mod.crt([1, 4, 6], [5, 7, 11])
-            assert_eq(M2, 385)
-            assert 0 <= x2 < M2 and x2 % 5 == 1 and x2 % 7 == 4 and x2 % 11 == 6
-            assert_raises(ValueError, mod.crt, [1, 2], [4, 6])
-            assert_raises(ValueError, mod.crt, [], [])
-            assert_raises(ValueError, mod.crt, [1], [3, 5])
+        def t_lcm_carmichael():
+            assert_eq(mod.lcm(12, 18), 36, "lcm(12, 18)")
+            assert_eq(mod.lcm(-12, 18), 36, "lcm negative")
+            assert_eq(mod.lcm(0, 7), 0, "lcm with 0")
+            # TD3 Ex. 4: a = 2^2 * 3^3 * 5^5, b = 2^5 * 3^3 * 5^2 -> lcm = 2^5 * 3^3 * 5^5
+            assert_eq(mod.lcm(4 * 27 * 3125, 32 * 27 * 25), 32 * 27 * 3125, "TD3 Ex4 lcm")
+            assert_eq(mod.carmichael_lambda(11, 17), 80, "TD8 lambda(11, 17) = 80")
+            assert_eq(mod.carmichael_lambda(5, 11), 20, "lambda(5, 11) = 20")
+            assert_raises(ValueError, mod.carmichael_lambda, 1, 17)
+            assert_raises(ValueError, mod.carmichael_lambda, 11, 0)
 
-        def t_euler_phi():
-            assert_eq(mod.euler_phi(1), 1)
-            assert_eq(mod.euler_phi(7), 6)
-            assert_eq(mod.euler_phi(12), 4)
-            assert_eq(mod.euler_phi(36), 12)
-            assert_eq(mod.euler_phi(187), 160)
-            assert_eq(mod.euler_phi(1000003), 1000002)
-            assert_raises(ValueError, mod.euler_phi, 0)
-            assert_raises(ValueError, mod.euler_phi, -5)
+        def t_prime_factors():
+            assert_eq(mod.prime_factors(1), {}, "1 -> {}")
+            assert_eq(mod.prime_factors(891), {3: 4, 11: 1}, "TD3 Ex2 891")
+            assert_eq(mod.prime_factors(1111), {11: 1, 101: 1}, "TD3 Ex2 1111")
+            assert_eq(mod.prime_factors(729), {3: 6}, "TD3 Ex2 729")
+            assert_eq(mod.prime_factors(97), {97: 1}, "prime 97")
+            assert_raises(ValueError, mod.prime_factors, 0)
+            assert_raises(ValueError, mod.prime_factors, -12)
+
+        def t_linear_congruence_and_fermat():
+            # TD4 Ex. 1: 4x = 5 (mod 11) -> 4; 55x = 34 (mod 89) -> 88
+            assert_eq(mod.solve_linear_congruence(4, 5, 11), 4, "TD4 4x=5 mod 11")
+            assert_eq(mod.solve_linear_congruence(55, 34, 89), 88, "TD4 55x=34 mod 89")
+            assert_eq(mod.solve_linear_congruence(7, 1, 80), 23, "7x=1 mod 80")
+            assert_raises(ValueError, mod.solve_linear_congruence, 6, 3, 9)
+            assert_raises(ValueError, mod.solve_linear_congruence, 2, 1, 1)
+
+            # corps_fini.pdf section 2.2: Fermat inverse a^(p-2) mod p
+            assert_eq(mod.mod_inv_fermat(4, 11), 3, "inv_fermat(4, 11)")
+            assert_eq(mod.mod_inv_fermat(17, 41), 29, "TD3 inv_fermat(17, 41)")
+            assert_eq(mod.mod_inv_fermat(55, 89), 34, "inv_fermat(55, 89)")
+            assert_raises(ValueError, mod.mod_inv_fermat, 0, 11)
+            assert_raises(ValueError, mod.mod_inv_fermat, 22, 11)
+            assert_raises(ValueError, mod.mod_inv_fermat, 3, 1)
 
         run_test("egcd", t_egcd)
         run_test("mod_inv", t_mod_inv)
         run_test("mod_pow_fast", t_mod_pow)
-        run_test("crt", t_crt)
-        run_test("euler_phi", t_euler_phi)
+        run_test("lcm_and_carmichael", t_lcm_carmichael)
+        run_test("prime_factors_td3", t_prime_factors)
+        run_test("linear_congruence_fermat", t_linear_congruence_and_fermat)
 
     # ---------------- ex04: RSA ----------------
     elif ex_id == "ex04":
@@ -735,14 +807,14 @@ def get_module_spec() -> ModuleSpec:
         module_id=MODULE_ID,
         ring=3,
         name="Compression, Correction & Cryptographie",
-        course_ref="fac_cmtm/Compression_correction_cryptographie",
+        course_ref="fac_cmtm/eprel-cours/Code correcteur Compression Cryptographie",
         language="Python 3",
         directory=MODULE_DIR,
         xp=1400,
         prerequisites=["ring02_graphes"],
         description=(
-            "Codage de Huffman, codes lineaires Hamming(7,4) et SECDED, "
-            "corps finis GF(2^8) & CRC, arithmetique modulaire, RSA Carmichael et GHASH (GF(2^128))."
+            "Compression (Huffman, Huffman canonique, LZ77), codes lineaires Hamming(7,4) et SECDED, "
+            "corps finis GF(2^8) & CRC, arithmetique modulaire CCC, RSA Carmichael et GHASH (GF(2^128))."
         ),
         exercises=EXERCISES,
         grade_exercise=grade_exercise,

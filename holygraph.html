@@ -385,89 +385,89 @@
       {
         id: "ring00_java3", short: "Java 3", ring: 0, orbit: 1, angleDeg: -18,
         name: "Programmation Java 3", lang: "Java 17", xp: 1000, prereqs: [],
-        desc: "POO, généricité & wildcards PECS, records/sealed/Optional, exceptions métier & try-with-resources, Streams & Collectors, conception SOLID.",
+        desc: "Maîtrise de Java 17 (POO, généricité & Comparator, records/sealed/Optional/@FunctionalInterface, exceptions métier & try-with-resources, Streams & Collectors, conception SOLID & Visitor).",
         exercises: [
-          { id: "ex00", short: "POO", title: "Héritage, Classes Abstraites & Interfaces", pts: 20, bonus: false, files: ["ex00/Forme.java", "ex00/Cercle.java"] },
-          { id: "ex01", short: "PECS", title: "Généricité, Bornes & Wildcards PECS", pts: 20, bonus: false, files: ["ex01/Boite.java", "ex01/Entrepot.java"] },
-          { id: "ex02", short: "Sealed", title: "Java Moderne : record, sealed & Optional", pts: 20, bonus: false, files: ["ex02/Expression.java", "ex02/Evaluateur.java"] },
-          { id: "ex03", short: "Except", title: "Exceptions Métier & try-with-resources", pts: 20, bonus: false, files: ["ex03/CompteBancaire.java", "ex03/JournalSession.java"] },
+          { id: "ex00", short: "POO", title: "Héritage, Classes Abstraites & Interfaces", pts: 20, bonus: false, files: ["ex00/Point.java", "ex00/Redimensionnable.java", "ex00/Forme.java", "ex00/Cercle.java", "ex00/Rectangle.java"] },
+          { id: "ex01", short: "Generics", title: "Généricité, Bornes, Wildcard ? extends & Comparator", pts: 20, bonus: false, files: ["ex01/Boite.java", "ex01/Entrepot.java", "ex01/CollectionUtils.java"] },
+          { id: "ex02", short: "Sealed", title: "Java Moderne : record, sealed interface, Optional & @FunctionalInterface", pts: 20, bonus: false, files: ["ex02/Expression.java", "ex02/RegleExpression.java", "ex02/Evaluateur.java"] },
+          { id: "ex03", short: "Except", title: "Exceptions Métier & try-with-resources", pts: 20, bonus: false, files: ["ex03/TransactionException.java", "ex03/SoldeInsuffisantException.java", "ex03/JournalSession.java", "ex03/CompteBancaire.java"] },
           { id: "ex04", short: "Streams", title: "Streams, Lambdas & Collectors", pts: 20, bonus: false, files: ["ex04/Etudiant.java", "ex04/AnalyseEtudiants.java"] },
-          { id: "ex05", short: "Robot★", title: "BONUS : Robot de Livraison SOLID", pts: 25, bonus: true, files: ["ex05/RobotLivraison.java"] }
+          { id: "ex05", short: "Visitor★", title: "BONUS : Robot de Livraison SOLID & Pattern Visitor", pts: 25, bonus: true, files: ["ex05/Direction.java", "ex05/Position.java", "ex05/ActionVisitor.java", "ex05/Action.java", "ex05/ActionInvalideException.java", "ex05/RobotLivraison.java"] }
         ]
       },
       {
         id: "ring01_pf_ocaml", short: "OCaml", ring: 1, orbit: 1, angleDeg: 138,
         name: "Programmation Fonctionnelle (OCaml)", lang: "OCaml", xp: 1000, prereqs: [],
-        desc: "Curryfication, récursion terminale, listes & filtrage par motifs, fonctions d'ordre supérieur, arbres binaires/ABR, évaluateur et file fonctionnelle.",
+        desc: "Programmation fonctionnelle pure en OCaml (CM1-CM3) : types de base et conversions, filtrage function/when et let ... in, curryfication et application partielle, polymorphisme paramétrique et combinatoires, récursivité let rec et accumulateurs.",
         exercises: [
-          { id: "ex00", short: "TailRec", title: "Fonctions, Curryfication & Récursion Terminale", pts: 20, bonus: false, files: ["ex00/recursivite.ml"] },
-          { id: "ex01", short: "Listes", title: "Listes & Filtrage par Motifs", pts: 20, bonus: false, files: ["ex01/listes.ml"] },
-          { id: "ex02", short: "HOF", title: "Fonctions d'Ordre Supérieur", pts: 20, bonus: false, files: ["ex02/ordre_superieur.ml"] },
-          { id: "ex03", short: "Arbres", title: "Types Algébriques, option & Arbres Binaires", pts: 20, bonus: false, files: ["ex03/arbres.ml"] },
-          { id: "ex04", short: "Eval", title: "Évaluateur d'Expressions & Environnement", pts: 20, bonus: false, files: ["ex04/evaluateur.ml"] },
-          { id: "ex05", short: "File★", title: "BONUS : Modules, Signatures & File Fonctionnelle", pts: 25, bonus: true, files: ["ex05/file.ml"] }
+          { id: "ex00", short: "Bases", title: "Types de base, conversions explicites & opérateurs", pts: 20, bonus: false, files: ["ex00/bases.ml"] },
+          { id: "ex01", short: "Filtrage", title: "Filtrage function | ... when ... & let ... in", pts: 20, bonus: false, files: ["ex01/filtrage.ml"] },
+          { id: "ex02", short: "Curry", title: "Curryfication, application partielle & fonctions multi-arguments", pts: 20, bonus: false, files: ["ex02/curryfication.ml"] },
+          { id: "ex03", short: "Poly", title: "Polymorphisme paramétrique & combinatoires", pts: 20, bonus: false, files: ["ex03/polymorphisme.ml"] },
+          { id: "ex04", short: "Rec", title: "Récursivité (let rec) & boucle avec accumulateur", pts: 20, bonus: false, files: ["ex04/recursivite.ml"] },
+          { id: "ex05", short: "Synth★", title: "BONUS : Synthèse CM1-CM3 — Itération & recherche par accumulateur", pts: 25, bonus: true, files: ["ex05/synthese.ml"] }
         ]
       },
       {
         id: "ring02_graphes", short: "Graphes", ring: 2, orbit: 2, angleDeg: -145,
         name: "Graphes et Relations", lang: "Python 3", xp: 1200, prereqs: [],
-        desc: "Relations binaires (équivalence, ordre, Warshall), représentations & degrés, BFS/DFS, DAG & CFC, Dijkstra, Bellman-Ford, Kruskal, Euler & coloration.",
+        desc: "Relations binaires (composition, puissances, équivalence), relations d'ordre (bornes, Hasse, treillis), représentations et puissances de matrices, connexité/biparti/arbres/Euler, graphes orientés (tri topologique, CFC) et bonus arborescences & validation eulérien/hamiltonien.",
         exercises: [
-          { id: "ex00", short: "Relat.", title: "Relations Binaires & Propriétés", pts: 20, bonus: false, files: ["ex00/relations.py"] },
-          { id: "ex01", short: "Degrés", title: "Représentations, Degrés & Graphes Spéciaux", pts: 20, bonus: false, files: ["ex01/representations.py"] },
-          { id: "ex02", short: "BFS/DFS", title: "Parcours BFS, DFS, Connexité & Cycles", pts: 20, bonus: false, files: ["ex02/parcours.py"] },
-          { id: "ex03", short: "DAG/CFC", title: "Tri Topologique & Composantes Fortement Connexes", pts: 20, bonus: false, files: ["ex03/dag_cfc.py"] },
-          { id: "ex04", short: "MST/SP", title: "Plus Courts Chemins & Arbres Couvrants", pts: 20, bonus: false, files: ["ex04/chemins_arbres.py"] },
-          { id: "ex05", short: "Euler★", title: "BONUS : Graphes Eulériens & Coloration", pts: 25, bonus: true, files: ["ex05/euler_coloration.py"] }
+          { id: "ex00", short: "Relat.", title: "Relations Binaires, Composition & Équivalence", pts: 20, bonus: false, files: ["ex00/relations.py"] },
+          { id: "ex01", short: "Hasse", title: "Relations d'Ordre, Bornes, Hasse & Treillis", pts: 20, bonus: false, files: ["ex01/ordres_hasse.py"] },
+          { id: "ex02", short: "Degrés", title: "Représentations, Degrés, Sous-graphes & Puissances de Matrices", pts: 20, bonus: false, files: ["ex02/representations.py"] },
+          { id: "ex03", short: "Arbres", title: "Connexité, Cycles, Graphes Bipartis, Arbres & Euler", pts: 20, bonus: false, files: ["ex03/connexite_arbres.py"] },
+          { id: "ex04", short: "DAG/CFC", title: "Graphes Orientés : Sources/Puits, Circuits, Tri Topologique & CFC", pts: 20, bonus: false, files: ["ex04/orientes_dag.py"] },
+          { id: "ex05", short: "Arbo★", title: "BONUS : Arborescences & Validation Eulérien/Hamiltonien", pts: 25, bonus: true, files: ["ex05/arborescences.py"] }
         ]
       },
       {
         id: "ring03_ccc", short: "CCC", ring: 3, orbit: 3, angleDeg: -92,
-        name: "Compression, Correction & Crypto", lang: "Python 3", xp: 1400, prereqs: ["ring02_graphes"],
-        desc: "Entropie & Huffman, Hamming(7,4) & SECDED, corps finis GF(2^8) & CRC, Euclide étendu / mod_pow / CRT, RSA et GHASH dans GF(2^128).",
+        name: "Compression, Correction & Cryptographie", lang: "Python 3", xp: 1400, prereqs: ["ring02_graphes"],
+        desc: "Compression (Huffman, Huffman canonique, LZ77), codes lineaires Hamming(7,4) et SECDED, corps finis GF(2^8) & CRC, arithmetique modulaire CCC, RSA Carmichael et GHASH (GF(2^128)).",
         exercises: [
-          { id: "ex00", short: "Huffman", title: "Théorie de l'Information & Codage de Huffman", pts: 20, bonus: false, files: ["ex00/huffman.py"] },
-          { id: "ex01", short: "Hamming", title: "Codes Linéaires, Hamming(7,4) & SECDED", pts: 20, bonus: false, files: ["ex01/hamming.py"] },
+          { id: "ex00", short: "Huff/LZ", title: "Compression : Huffman, Huffman Canonique & LZ77", pts: 20, bonus: false, files: ["ex00/huffman.py"] },
+          { id: "ex01", short: "Hamming", title: "Codes Correcteurs Lineaires, Hamming(7,4) & SECDED", pts: 20, bonus: false, files: ["ex01/hamming.py"] },
           { id: "ex02", short: "GF2/CRC", title: "Corps Finis GF(2^n) & CRC", pts: 20, bonus: false, files: ["ex02/gf2_crc.py"] },
-          { id: "ex03", short: "ModArith", title: "Arithmétique Modulaire (Euclide, CRT, Euler)", pts: 20, bonus: false, files: ["ex03/arith_mod.py"] },
-          { id: "ex04", short: "RSA", title: "Cryptosystème RSA & Signature", pts: 20, bonus: false, files: ["ex04/rsa_lab.py"] },
-          { id: "ex05", short: "GHASH★", title: "BONUS : GHASH & Authentification GF(2^128)", pts: 25, bonus: true, files: ["ex05/ghash.py"] }
+          { id: "ex03", short: "ModArith", title: "Arithmetique Modulaire CCC", pts: 20, bonus: false, files: ["ex03/arith_mod.py"] },
+          { id: "ex04", short: "RSA", title: "Cryptosysteme RSA", pts: 20, bonus: false, files: ["ex04/rsa_lab.py"] },
+          { id: "ex05", short: "GHASH★", title: "GHASH & Authentification dans GF(2^128) (BONUS)", pts: 25, bonus: true, files: ["ex05/ghash.py"] }
         ]
       },
       {
         id: "ring04_reseaux", short: "Réseaux", ring: 4, orbit: 3, angleDeg: -38,
-        name: "Réseaux (Couches Basses)", lang: "Python 3", xp: 1200, prereqs: ["ring03_ccc"],
-        desc: "Nyquist/Shannon/latences, NRZ/NRZI/Manchester/4B5B, HDLC/parité 2D/Checksum/CRC, ALOHA & CSMA/CD, Ethernet & IPv4/CIDR/VLSM, Switch CAM.",
+        name: "Réseaux (Couches Basses, IP, Routage & Transport)", lang: "Python 3", xp: 1200, prereqs: ["ring03_ccc"],
+        desc: "Couche physique (Nyquist/Shannon/bauds/latences), codage en ligne (NRZ/RZ/NRZI/Manchester/Miller), controle d'erreurs & CSMA/CD BEB, IPv4/CIDR/routage/vecteur de distance, Ethernet/fragmentation/UDP/TCP, et protocole HTTP/1.1 & Morpion sans etat.",
         exercises: [
-          { id: "ex00", short: "Shannon", title: "Couche Physique : Débits, Nyquist & Shannon", pts: 20, bonus: false, files: ["ex00/physique.py"] },
-          { id: "ex01", short: "Manch.", title: "Codage en Ligne (NRZ, NRZI, Manchester, 4B/5B)", pts: 20, bonus: false, files: ["ex01/codage_ligne.py"] },
-          { id: "ex02", short: "HDLC", title: "Couche Liaison : Framing, Parité 2D & CRC", pts: 20, bonus: false, files: ["ex02/liaison.py"] },
-          { id: "ex03", short: "CSMA", title: "Couche MAC : ALOHA & CSMA/CD", pts: 20, bonus: false, files: ["ex03/mac_layer.py"] },
-          { id: "ex04", short: "IPv4", title: "Trames Ethernet & Sous-réseaux IPv4/CIDR", pts: 20, bonus: false, files: ["ex04/ethernet_ip.py"] },
-          { id: "ex05", short: "Switch★", title: "BONUS : Simulateur de Switch Ethernet (CAM)", pts: 25, bonus: true, files: ["ex05/switch_sim.py"] }
+          { id: "ex00", short: "Phys.", title: "Couche Physique : Nyquist, Shannon, Bauds & Latences", pts: 20, bonus: false, files: ["ex00/physique.py"] },
+          { id: "ex01", short: "Codage", title: "Codage en Ligne (NRZ, RZ, NRZI, Manchester, Miller)", pts: 20, bonus: false, files: ["ex01/codage_ligne.py"] },
+          { id: "ex02", short: "Liaison", title: "Controle d'Erreurs (Parite 2D, CRC) & CSMA/CD Backoff", pts: 20, bonus: false, files: ["ex02/liaison.py"] },
+          { id: "ex03", short: "Routage", title: "IPv4/CIDR, Tables de Routage & Vecteur de Distance", pts: 20, bonus: false, files: ["ex03/routage.py"] },
+          { id: "ex04", short: "UDP/TCP", title: "Ethernet, Fragmentation IPv4, UDP & TCP", pts: 20, bonus: false, files: ["ex04/transport_frag.py"] },
+          { id: "ex05", short: "HTTP★", title: "Protocole HTTP/1.1 & Morpion sans etat (BONUS)", pts: 25, bonus: true, files: ["ex05/http_morpion.py"] }
         ]
       },
       {
         id: "ring05_proba", short: "Proba", ring: 5, orbit: 2, angleDeg: 46,
         name: "Analyse et Probabilités", lang: "Python 3", xp: 1200, prereqs: [],
-        desc: "Dénombrement & Bayes, VA discrètes, lois usuelles (UPEC Geom(p) sur N*), couples de VA, covariance/corrélation/Tchebychev et Monte Carlo.",
+        desc: "Dénombrement, algèbre d'événements et Bayes, variables aléatoires discrètes et transfert, les 5 lois usuelles UPEC (Uniforme, Bernoulli, Binomiale, Géométrique, Poisson), couples de VA, covariance/corrélation/Markov/Bienaymé-Tchebychev et bonus séries numériques & études de cas.",
         exercises: [
-          { id: "ex00", short: "Bayes", title: "Dénombrement & Formule de Bayes", pts: 20, bonus: false, files: ["ex00/denombrement_bayes.py"] },
-          { id: "ex01", short: "VA Disc", title: "Variables Aléatoires Discrètes", pts: 20, bonus: false, files: ["ex01/va_discretes.py"] },
-          { id: "ex02", short: "Lois", title: "Lois Usuelles (Binom, Géom, Hyperg, Poisson)", pts: 20, bonus: false, files: ["ex02/lois_usuelles.py"] },
-          { id: "ex03", short: "Couples", title: "Couples de VA Discrètes & Marginales", pts: 20, bonus: false, files: ["ex03/couples_va.py"] },
-          { id: "ex04", short: "Cov/Rho", title: "Covariance, Corrélation & Tchebychev", pts: 20, bonus: false, files: ["ex04/covariance.py"] },
-          { id: "ex05", short: "MonteC★", title: "BONUS : Simulateur Monte Carlo & LGN", pts: 25, bonus: true, files: ["ex05/monte_carlo.py"] }
+          { id: "ex00", short: "Bayes", title: "Dénombrement, Algèbre d'Événements & Bayes", pts: 20, bonus: false, files: ["ex00/denombrement_bayes.py"] },
+          { id: "ex01", short: "VA Disc", title: "Variables Aléatoires Discrètes & Transfert", pts: 20, bonus: false, files: ["ex01/va_discretes.py"] },
+          { id: "ex02", short: "5 Lois", title: "Les 5 Lois Usuelles Discrètes UPEC", pts: 20, bonus: false, files: ["ex02/lois_usuelles.py"] },
+          { id: "ex03", short: "Couples", title: "Couples de VA Discrètes", pts: 20, bonus: false, files: ["ex03/couples_va.py"] },
+          { id: "ex04", short: "Cov/Mkv", title: "Covariance, Corrélation & Inégalités (Markov / Bienaymé-Tchebychev)", pts: 20, bonus: false, files: ["ex04/covariance.py"] },
+          { id: "ex05", short: "Séries★", title: "BONUS : Séries Numériques & Études de Cas UPEC", pts: 25, bonus: true, files: ["ex05/series_et_modeles.py"] }
         ]
       },
       {
         id: "rush00_anglais", short: "Anglais", ring: 6, orbit: 3, angleDeg: 95,
         name: "Rush 00 — Anglais Scientifique", lang: "Python 3 / Drills", xp: 600, prereqs: [],
-        desc: "False friends, phrasal verbs, academic connectors, IMRaD scientific abstracts, trend descriptions, and L2 oral pitch validation.",
+        desc: "Bonus Rush grounded in L2 Scientific English (Peptides & FDA, Light Pollution, Phrasal Verbs p. 22, Passive Voice, Connectors, Already/Still/Yet & Despite/Although, Countable/Uncountable Nouns, Double Comparatives, and L2 Zoom Oral Pitch & /20 Rubric).",
         exercises: [
-          { id: "ex00", short: "Vocab", title: "Scientific Vocabulary, False Friends & Connectors", pts: 50, bonus: false, files: ["ex00/vocab_drill.py"] },
-          { id: "ex01", short: "IMRaD", title: "Scientific Abstract & Trend Analyzer", pts: 50, bonus: false, files: ["ex01/abstract_builder.py"] },
-          { id: "ex02", short: "Pitch★", title: "BONUS : Oral Presentation Pitch Validator", pts: 25, bonus: true, files: ["ex02/oral_pitch.py"] }
+          { id: "ex00", short: "Vocab", title: "Course Vocabulary, Phrasal Verbs, Connectors & Grammar", pts: 50, bonus: false, files: ["ex00/vocab_drill.py"] },
+          { id: "ex01", short: "Grammar", title: "Countable/Uncountable, Double Comparatives & Units 1-2 Comprehension", pts: 50, bonus: false, files: ["ex01/grammar_comprehension.py"] },
+          { id: "ex02", short: "Oral/20★", title: "L2 Zoom Oral Pitch Validator & Official /20 Rubric (Bonus)", pts: 25, bonus: true, files: ["ex02/oral_pitch.py"] }
         ]
       }
     ];

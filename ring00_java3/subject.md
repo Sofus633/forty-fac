@@ -63,11 +63,11 @@
 
 ---
 
-## `ex01` — Généricité, Bornes & Wildcards PECS (20 pts)
+## `ex01` — Généricité, Bornes, Wildcard `? extends` & `Comparator` (20 pts)
 
 - **Dossier de rendu** : `ring00_java3/ex01/`
 - **Fichiers attendus** : `Boite.java`, `Entrepot.java`, `CollectionUtils.java`
-- **Référence cours** : CM3 & TP2 (`Boite<T>`, `Entrepot<T>`)
+- **Référence cours** : `poly_java3_genericite.pdf`, `TP2_genericite.pdf`, `Revision_Java3.pdf` (Ex. 2), `CC1_Capteurs`
 
 ### Spécifications
 
@@ -77,7 +77,7 @@
    - `compareTo(Boite<T> autre)` : lève `IllegalArgumentException` si `autre == null`, compare selon `poids` croissant (`Double.compare`).
    - `equals`, `hashCode`, `toString`.
 
-2. **`Entrepot<T extends Comparable<T>>`** :
+2. **`Entrepot<T>`** (`public class Entrepot<T>`, aucune borne sur `T`) :
    - `ajouterBoite(Boite<T> boite)` : lève `IllegalArgumentException` si `boite == null`.
    - `getBoites()` : renvoie une liste **non modifiable** des boîtes (encapsulation défensive).
    - `poidsTotal()` : somme des poids des boîtes (`0.0` si vide).
@@ -85,18 +85,20 @@
    - `boitePlusLourde()` : renvoie `Optional<Boite<T>>` (`Optional.empty()` si l'entrepôt est vide).
    - `trierParPoids(List<Boite<T>> liste)` : lève `IllegalArgumentException` si `liste == null`, trie `liste` sur place par poids croissant.
 
-3. **`CollectionUtils`** (`public final class CollectionUtils`, utilitaire statique PECS) :
-   - `<T> void copier(List<? extends T> source, List<? super T> destination)` : ajoute tous les éléments de `source` dans `destination`. Lève `IllegalArgumentException` si `source == null` ou `destination == null`.
-   - `<T extends Comparable<? super T>> Optional<T> maximum(List<? extends T> elements)` : renvoie le maximum, ou `Optional.empty()` si vide. Lève `IllegalArgumentException` si `elements == null`.
-   - `<T> List<T> filtrer(List<? extends T> source, Predicate<? super T> predicat)` : renvoie une nouvelle liste contenant les éléments satisfaisant `predicat`. Lève `IllegalArgumentException` si un argument est `null`.
+3. **`CollectionUtils`** (`public final class CollectionUtils`, méthodes génériques du cours) :
+   - `<T> Optional<T> premier(List<T> liste)` : renvoie le premier élément ou `Optional.empty()` si la liste est vide. Lève `IllegalArgumentException` si `liste == null`.
+   - `<T extends Comparable<T>> Optional<T> maximum(List<T> elements)` : renvoie le maximum, ou `Optional.empty()` si vide. Lève `IllegalArgumentException` si `elements == null` ou contient `null`.
+   - `<T extends Comparable<T>> Optional<T> minimum(List<T> elements)` : renvoie le minimum, ou `Optional.empty()` si vide. Lève `IllegalArgumentException` si `elements == null` ou contient `null`.
+   - `double sommeNombres(List<? extends Number> valeurs)` : renvoie la somme des `doubleValue()` (`0.0` si vide). Lève `IllegalArgumentException` si `valeurs == null` ou contient `null`.
+   - `<T> Comparator<Boite<T>> parPoidsDecroissant()` : renvoie un `Comparator<Boite<T>>` externe triant les boîtes par poids **décroissant** (`Double.compare(b2.getPoids(), b1.getPoids())`).
 
 ---
 
-## `ex02` — Java Moderne : `record`, `sealed interface` & `Optional` (20 pts)
+## `ex02` — Java Moderne : `record`, `sealed interface`, `Optional` & `@FunctionalInterface` (20 pts)
 
 - **Dossier de rendu** : `ring00_java3/ex02/`
-- **Fichiers attendus** : `Expression.java`, `Evaluateur.java`
-- **Référence cours** : TP5 & CM Conception (`record`, `sealed ... permits`, `Optional<T>`)
+- **Fichiers attendus** : `Expression.java`, `RegleExpression.java`, `Evaluateur.java`
+- **Référence cours** : `CC2_2025-11-27.pdf`, `CC2_2025-11-28.pdf`, `Revision_Java3.pdf` (Ex. 4), CM Conception
 
 > **Note Java 17** : utilisez `instanceof` avec variables de motif (`if (expr instanceof Expression.Const c)`), qui est standard en Java 17 (le `switch` à motifs sur types scellés n'est standard qu'à partir de Java 21).
 
@@ -108,7 +110,10 @@
    - `record Mul(Expression gauche, Expression droite) implements Expression` (idem)
    - `record Div(Expression gauche, Expression droite) implements Expression` (idem)
 
-2. **`Evaluateur`** (`public final class Evaluateur`) — toutes les méthodes lèvent `IllegalArgumentException` si `expr == null` :
+2. **`RegleExpression`** (`@FunctionalInterface public interface RegleExpression`) :
+   - `boolean estValide(Expression expr);` — règle de validation d'une expression, utilisable via expression lambda (sur le modèle de `OperationRule` / `AudioRule` / `Regle` des CC2).
+
+3. **`Evaluateur`** (`public final class Evaluateur`) — toutes les méthodes lèvent `IllegalArgumentException` si `expr == null` :
    - `Optional<Double> eval(Expression expr)` :
      - `Const(v)` : `Optional.of(v)` si `Double.isFinite(v)`, sinon `Optional.empty()`.
      - `Add(g, d)` / `Mul(g, d)` : propage `Optional.empty()` si un sous-arbre échoue.
@@ -120,6 +125,7 @@
      - `x * 1` et `1 * x` $\to$ `x`
      - `x * 0` et `0 * x` $\to$ `Const(0.0)`
      - `x / 1` $\to$ `x`
+   - `boolean validerToutes(Expression expr, List<RegleExpression> regles)` : lève `IllegalArgumentException` si `expr == null`, `regles == null`, ou si un élément de `regles` est `null`. Renvoie `true` si et seulement si toutes les règles retournent `true` pour `expr` (`true` si `regles` est vide).
 
 ---
 
@@ -151,35 +157,43 @@
 
 - **Dossier de rendu** : `ring00_java3/ex04/`
 - **Fichiers attendus** : `Etudiant.java`, `AnalyseEtudiants.java`
-- **Référence cours** : CM Streams & TP5
+- **Référence cours** : `Poly_Streams_L2_UPEC.pdf`, `TP5_Streams_L2.pdf`, `Revision_Java3.pdf` (Ex. 5–6)
 
 ### Spécifications
 
-1. **`Etudiant`** (`public record Etudiant(String nom, String groupe, double moyenne, List<String> matieres)`) :
-   - Constructeur compact : lève `IllegalArgumentException` si `nom` ou `groupe` est null/blank, si `moyenne < 0.0 || moyenne > 20.0 || !Double.isFinite(moyenne)`, ou si `matieres == null`. Copie défensive `matieres = List.copyOf(matieres)`.
+1. **`Etudiant`** (`public record Etudiant(String nom, String groupe, double moyenne)`) :
+   - Constructeur compact : lève `IllegalArgumentException` si `nom` ou `groupe` est null/blank, ou si `moyenne < 0.0 || moyenne > 20.0 || !Double.isFinite(moyenne)`.
 2. **`AnalyseEtudiants`** (utiliser impérativement l'API **Streams** — toutes les méthodes lèvent `IllegalArgumentException` si `etudiants == null`) :
-   - `nomsAdmisTries(List<Etudiant> etudiants)` : noms des étudiants ayant `moyenne >= 10.0`, triés par `moyenne` décroissante puis `nom` croissant.
+   - `nomsAdmisTries(List<Etudiant> etudiants)` : noms des étudiants ayant `moyenne >= 10.0`, triés par `moyenne` décroissante puis `nom` croissant (`filter` + `sorted` + `map`).
    - `regrouperParGroupe(List<Etudiant> etudiants)` : `Map<String, List<Etudiant>>` via `Collectors.groupingBy`.
-   - `moyenneParGroupe(List<Etudiant> etudiants)` : `Map<String, Double>` via `Collectors.averagingDouble`.
    - `majorDePromotion(List<Etudiant> etudiants)` : `Optional<Etudiant>` ayant la meilleure moyenne (en cas d'égalité, premier `nom` par ordre alphabétique).
-   - `matieresUniquesTriees(List<Etudiant> etudiants)` : liste triée sans doublons de toutes les matières (`flatMap` + `distinct` + `sorted`).
-   - `resumeAdmis(List<Etudiant> etudiants)` : noms des admis triés joints par `", "` (`""` si aucun).
+   - `topNAdmis(List<Etudiant> etudiants, int n)` : les `n` meilleurs étudiants admis (`moyenne >= 10.0`), triés par `moyenne` décroissante puis `nom` croissant (`filter` + `sorted` + `limit`). Lève `IllegalArgumentException` si `etudiants == null || n < 0`.
+   - `repartirAdmis(List<Etudiant> etudiants)` : `Map<Boolean, List<Etudiant>>` séparant admis (`true`, `moyenne >= 10.0`) et ajournés (`false`) via `Collectors.partitioningBy`.
+   - `statistiquesMoyennes(List<Etudiant> etudiants)` : `DoubleSummaryStatistics` des moyennes via `mapToDouble(Etudiant::moyenne).summaryStatistics()`.
+   - `aUnEchec(List<Etudiant> etudiants)` : `true` si au moins un étudiant a `moyenne < 10.0` (`anyMatch`).
+   - `tousAdmis(List<Etudiant> etudiants)` : `true` si tous les étudiants ont `moyenne >= 10.0` (`allMatch`).
+   - `compterGroupe(List<Etudiant> etudiants, String groupe)` : nombre d'étudiants appartenant à `groupe` (`filter` + `count`). Lève `IllegalArgumentException` si `etudiants == null || groupe == null`.
 
 ---
 
-## `ex05` — BONUS : Robot de Livraison SOLID (25 pts)
+## `ex05` — BONUS : Robot de Livraison SOLID & Pattern Visitor (25 pts)
 
 - **Dossier de rendu** : `ring00_java3/ex05/`
-- **Fichiers attendus** : `Position.java`, `Direction.java`, `Action.java`, `ActionInvalideException.java`, `RobotLivraison.java`
-- **Référence cours** : CM Conception & Projet S3 « Robot de livraison »
+- **Fichiers attendus** : `Position.java`, `Direction.java`, `ActionVisitor.java`, `Action.java`, `ActionInvalideException.java`, `RobotLivraison.java`
+- **Référence cours** : `CM_Conception_Java_L2_2026-2027.pdf` (Pattern Visitor `CellVisitor<R>`) & `sujet_robot.pdf`
 
 ### Spécifications
 
 1. **`Position`** : `record Position(int ligne, int colonne)` avec `Position deplacer(Direction dir)` (`IllegalArgumentException` si `dir == null`).
 2. **`Direction`** : `enum Direction` (`NORD(-1, 0)`, `SUD(1, 0)`, `EST(0, 1)`, `OUEST(0, -1)`) avec `dLigne()` et `dColonne()`.
-3. **`Action`** : `sealed interface Action permits Action.Deplacer, Action.Recharger, Action.Livrer` avec les 3 records imbriqués `Deplacer(Direction direction)`, `Recharger(int quantite)`, `Livrer(String colisId)`.
-4. **`ActionInvalideException`** : exception contrôlée (`extends Exception`).
-5. **`RobotLivraison`** (modèle pur, sans `System.out`, sans état `static`) :
+3. **`ActionVisitor<R>`** (`public interface ActionVisitor<R>`) :
+   - `R visitDeplacer(Action.Deplacer action);`
+   - `R visitRecharger(Action.Recharger action);`
+   - `R visitLivrer(Action.Livrer action);`
+4. **`Action`** : `sealed interface Action permits Action.Deplacer, Action.Recharger, Action.Livrer` déclarant `<R> R accept(ActionVisitor<R> visitor);` :
+   - Chaque record (`Deplacer(Direction direction)`, `Recharger(int quantite)`, `Livrer(String colisId)`) implémente `accept(ActionVisitor<R> visitor)` en levant `IllegalArgumentException` si `visitor == null`, puis en dispatchant vers `visitor.visitDeplacer(this)`, `visitor.visitRecharger(this)` ou `visitor.visitLivrer(this)` (double dispatch).
+5. **`ActionInvalideException`** : exception contrôlée (`extends Exception`).
+6. **`RobotLivraison`** (modèle pur, sans `System.out`, sans état `static`) :
    - `RobotLivraison(Position depart, int energieMax, int energieInitiale, int lignes, int colonnes)` : valide `depart != null`, `lignes > 0`, `colonnes > 0`, `depart` dans `[0, lignes) x [0, colonnes)`, `energieMax > 0`, `0 <= energieInitiale <= energieMax`, sinon `IllegalArgumentException`.
    - `getPosition()`, `getEnergie()`, `getEnergieMax()`, `getColisLivres()` (liste non modifiable).
    - `executer(Action action) throws ActionInvalideException` :

@@ -34,7 +34,7 @@ EXERCISES: List[ExerciseSpec] = [
     ),
     ExerciseSpec(
         ex_id="ex01",
-        title="Généricité, Bornes & Wildcards PECS",
+        title="Généricité, Bornes, Wildcard ? extends & Comparator",
         files=[
             "ex01/Boite.java",
             "ex01/Entrepot.java",
@@ -43,16 +43,17 @@ EXERCISES: List[ExerciseSpec] = [
         points=20,
         is_bonus=False,
         hints=[
-            "PECS : Producer Extends (? extends T), Consumer Super (? super T).",
+            "Entrepot<T> n'impose aucune borne sur T (pas de extends Comparable).",
+            "Utilisez ? extends Number pour sommeNombres et un Comparator<Boite<T>> externe pour parPoidsDecroissant.",
             "getBoites() doit renvoyer une vue/copie non modifiable (List.copyOf ou Collections.unmodifiableList).",
-            "Boite.compareTo compare par poids croissant avec Double.compare.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex02",
-        title="Java Moderne : record, sealed interface & Optional",
+        title="Java Moderne : record, sealed interface, Optional & @FunctionalInterface",
         files=[
             "ex02/Expression.java",
+            "ex02/RegleExpression.java",
             "ex02/Evaluateur.java",
         ],
         points=20,
@@ -60,7 +61,7 @@ EXERCISES: List[ExerciseSpec] = [
         hints=[
             "En Java 17, utilisez instanceof avec variable de motif : if (expr instanceof Expression.Const c).",
             "Div par 0.0 (ou valeur non finie) doit renvoyer Optional.empty(), jamais lever ArithmeticException.",
-            "Dans simplifier(), simplifiez d'abord récursivement les sous-expressions gauche et droite.",
+            "RegleExpression est une @FunctionalInterface utilisable par lambda dans Evaluateur.validerToutes.",
         ],
     ),
     ExerciseSpec(
@@ -90,17 +91,18 @@ EXERCISES: List[ExerciseSpec] = [
         points=20,
         is_bonus=False,
         hints=[
-            "Utilisez stream(), filter(), sorted(), map(), flatMap(), distinct(), Collectors.groupingBy/averagingDouble/joining.",
-            "En cas d'égalité de moyenne dans majorDePromotion ou nomsAdmisTries, départagez par nom croissant.",
-            "Etudiant doit faire une copie défensive de matieres avec List.copyOf.",
+            "Utilisez stream(), filter(), sorted(), limit(), map(), mapToDouble().summaryStatistics(), anyMatch(), allMatch(), count().",
+            "Utilisez Collectors.groupingBy pour regrouperParGroupe et Collectors.partitioningBy pour repartirAdmis.",
+            "En cas d'égalité de moyenne dans majorDePromotion, nomsAdmisTries ou topNAdmis, départagez par nom croissant.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex05",
-        title="BONUS : Robot de Livraison SOLID",
+        title="BONUS : Robot de Livraison SOLID & Pattern Visitor",
         files=[
             "ex05/Direction.java",
             "ex05/Position.java",
+            "ex05/ActionVisitor.java",
             "ex05/Action.java",
             "ex05/ActionInvalideException.java",
             "ex05/RobotLivraison.java",
@@ -109,8 +111,8 @@ EXERCISES: List[ExerciseSpec] = [
         is_bonus=True,
         hints=[
             "Modèle pur : aucun System.out ni état static partagé dans RobotLivraison.",
+            "Implémentez le double dispatch dans Action.accept(ActionVisitor<R>) (IllegalArgumentException si visitor == null).",
             "Une action invalide lève ActionInvalideException sans altérer position, énergie ou colis.",
-            "getColisLivres() doit renvoyer une vue/copie non modifiable.",
         ],
     ),
 ]
@@ -327,32 +329,41 @@ _TESTS: Dict[str, str] = {
             assertThrows(IllegalArgumentException.class, () -> e.trierParPoids(null), "trierParPoids(null)");
         });
 
-        runTest("pecs_copier_subtypes", () -> {
-            List<Integer> src = List.of(1, 2, 3);
-            List<Number> dst = new ArrayList<>();
-            ex01.CollectionUtils.copier(src, dst);
-            assertEquals(List.of(1, 2, 3), dst, "copier Integer -> Number");
-            List<Object> objs = new ArrayList<>();
-            ex01.CollectionUtils.<Number>copier(src, objs);
-            assertEquals(3, objs.size(), "copier Integer -> Object");
-            assertThrows(IllegalArgumentException.class, () -> ex01.CollectionUtils.copier(null, dst), "source null");
-            assertThrows(IllegalArgumentException.class, () -> ex01.CollectionUtils.copier(src, null), "dest null");
+        runTest("entrepot_non_comparable_type", () -> {
+            ex01.Entrepot<Object> e = new ex01.Entrepot<>();
+            Object item = new Object();
+            e.ajouterBoite(new ex01.Boite<>(item, 4.0));
+            assertDoubleEquals(4.0, e.poidsTotal(), 1e-9, "Entrepot<Object> fonctionne sans Comparable");
+            assertEquals(1, e.getBoites().size(), "1 boite dans Entrepot<Object>");
         });
 
-        runTest("pecs_maximum", () -> {
+        runTest("collection_utils_premier_min_max", () -> {
+            assertTrue(ex01.CollectionUtils.<String>premier(List.of()).isEmpty(), "premier vide");
+            assertEquals(Optional.of("a"), ex01.CollectionUtils.premier(List.of("a", "b")), "premier");
             assertTrue(ex01.CollectionUtils.<Integer>maximum(List.of()).isEmpty(), "maximum vide");
             assertEquals(Optional.of(9), ex01.CollectionUtils.maximum(List.of(3, 9, 1, 9, 4)), "maximum ints");
             assertEquals(Optional.of("z"), ex01.CollectionUtils.maximum(List.of("a", "z", "m")), "maximum strings");
+            assertTrue(ex01.CollectionUtils.<Integer>minimum(List.of()).isEmpty(), "minimum vide");
+            assertEquals(Optional.of(1), ex01.CollectionUtils.minimum(List.of(3, 9, 1, 4)), "minimum ints");
+            assertThrows(IllegalArgumentException.class, () -> ex01.CollectionUtils.premier(null), "premier(null)");
             assertThrows(IllegalArgumentException.class, () -> ex01.CollectionUtils.maximum(null), "maximum(null)");
+            assertThrows(IllegalArgumentException.class, () -> ex01.CollectionUtils.minimum(null), "minimum(null)");
         });
 
-        runTest("pecs_filtrer", () -> {
-            List<Integer> nums = List.of(1, 2, 3, 4, 5, 6);
-            Predicate<Number> gt3 = n -> n.doubleValue() > 3.0;
-            List<Integer> res = ex01.CollectionUtils.filtrer(nums, gt3);
-            assertEquals(List.of(4, 5, 6), res, "filtrer avec Predicate<Number>");
-            assertThrows(IllegalArgumentException.class, () -> ex01.CollectionUtils.filtrer(null, gt3), "source null");
-            assertThrows(IllegalArgumentException.class, () -> ex01.CollectionUtils.filtrer(nums, null), "predicat null");
+        runTest("collection_utils_somme_et_comparator", () -> {
+            assertDoubleEquals(0.0, ex01.CollectionUtils.sommeNombres(List.of()), 1e-9, "somme vide");
+            assertDoubleEquals(6.0, ex01.CollectionUtils.sommeNombres(List.of(1, 2, 3)), 1e-9, "somme Integer");
+            assertDoubleEquals(4.5, ex01.CollectionUtils.sommeNombres(List.of(1.5, 3.0)), 1e-9, "somme Double");
+            assertThrows(IllegalArgumentException.class, () -> ex01.CollectionUtils.sommeNombres(null), "somme(null)");
+            List<ex01.Boite<String>> boites = new ArrayList<>(List.of(
+                new ex01.Boite<>("A", 1.5),
+                new ex01.Boite<>("B", 4.0),
+                new ex01.Boite<>("C", 2.5)
+            ));
+            boites.sort(ex01.CollectionUtils.parPoidsDecroissant());
+            assertDoubleEquals(4.0, boites.get(0).getPoids(), 1e-9, "desc[0]");
+            assertDoubleEquals(2.5, boites.get(1).getPoids(), 1e-9, "desc[1]");
+            assertDoubleEquals(1.5, boites.get(2).getPoids(), 1e-9, "desc[2]");
         });
     }
 }
@@ -424,6 +435,36 @@ _TESTS: Dict[str, str] = {
                 new ex02.Expression.Mul(new ex02.Expression.Const(99.0), z)
             );
             assertEquals(x, ex02.Evaluateur.simplifier(nested), "simplification récursive");
+        });
+
+        runTest("regle_expression_valider_toutes", () -> {
+            ex02.Expression okExpr = new ex02.Expression.Add(
+                new ex02.Expression.Const(4.0),
+                new ex02.Expression.Const(2.0)
+            );
+            ex02.Expression div0 = new ex02.Expression.Div(
+                new ex02.Expression.Const(4.0),
+                new ex02.Expression.Const(0.0)
+            );
+            ex02.RegleExpression estEvaluable = e -> ex02.Evaluateur.eval(e).isPresent();
+            ex02.RegleExpression profondeurMax2 = e -> ex02.Evaluateur.profondeur(e) <= 2;
+            ex02.RegleExpression resultatPositif = e -> ex02.Evaluateur.eval(e).map(v -> v > 0.0).orElse(false);
+
+            assertTrue(ex02.Evaluateur.validerToutes(okExpr, List.of()), "liste de règles vide -> true");
+            assertTrue(
+                ex02.Evaluateur.validerToutes(okExpr, List.of(estEvaluable, profondeurMax2, resultatPositif)),
+                "toutes les règles valides"
+            );
+            assertTrue(
+                !ex02.Evaluateur.validerToutes(div0, List.of(profondeurMax2, estEvaluable)),
+                "échec si une règle retourne false"
+            );
+            assertThrows(IllegalArgumentException.class, () -> ex02.Evaluateur.validerToutes(null, List.of()), "expr null");
+            assertThrows(IllegalArgumentException.class, () -> ex02.Evaluateur.validerToutes(okExpr, null), "regles null");
+            List<ex02.RegleExpression> withNull = new ArrayList<>();
+            withNull.add(estEvaluable);
+            withNull.add(null);
+            assertThrows(IllegalArgumentException.class, () -> ex02.Evaluateur.validerToutes(okExpr, withNull), "règle null");
         });
     }
 }
@@ -515,41 +556,49 @@ _TESTS: Dict[str, str] = {
     + r"""
     static List<ex04.Etudiant> samplePromo() {
         return List.of(
-            new ex04.Etudiant("Charlie", "G1", 15.0, List.of("Java", "OCaml")),
-            new ex04.Etudiant("Alice", "G1", 15.0, List.of("Java", "Graphes")),
-            new ex04.Etudiant("Bob", "G2", 8.5, List.of("Reseaux", "Java")),
-            new ex04.Etudiant("Diana", "G2", 12.0, List.of("Proba", "OCaml")),
-            new ex04.Etudiant("Eve", "G1", 10.0, List.of("CCC"))
+            new ex04.Etudiant("Charlie", "G1", 15.0),
+            new ex04.Etudiant("Alice", "G1", 15.0),
+            new ex04.Etudiant("Bob", "G2", 8.5),
+            new ex04.Etudiant("Diana", "G2", 12.0),
+            new ex04.Etudiant("Eve", "G1", 10.0)
         );
     }
 
     public static void main(String[] args) {
-        runTest("etudiant_validation_and_immutability", () -> {
-            List<String> src = new ArrayList<>(List.of("Java"));
-            ex04.Etudiant e = new ex04.Etudiant("Ada", "G1", 18.0, src);
-            src.add("HACK");
-            assertEquals(List.of("Java"), e.matieres(), "copie défensive matieres");
-            assertThrows(IllegalArgumentException.class, () -> new ex04.Etudiant(" ", "G1", 10.0, List.of()), "nom blank");
-            assertThrows(IllegalArgumentException.class, () -> new ex04.Etudiant("Ada", "G1", 21.0, List.of()), "moyenne > 20");
-            assertThrows(IllegalArgumentException.class, () -> new ex04.Etudiant("Ada", "G1", -0.1, List.of()), "moyenne < 0");
-            assertThrows(IllegalArgumentException.class, () -> new ex04.Etudiant("Ada", "G1", 10.0, null), "matieres null");
+        runTest("etudiant_validation", () -> {
+            ex04.Etudiant e = new ex04.Etudiant("Ada", "G1", 18.0);
+            assertEquals("Ada", e.nom(), "nom");
+            assertEquals("G1", e.groupe(), "groupe");
+            assertDoubleEquals(18.0, e.moyenne(), 1e-9, "moyenne");
+            assertThrows(IllegalArgumentException.class, () -> new ex04.Etudiant(" ", "G1", 10.0), "nom blank");
+            assertThrows(IllegalArgumentException.class, () -> new ex04.Etudiant("Ada", "", 10.0), "groupe blank");
+            assertThrows(IllegalArgumentException.class, () -> new ex04.Etudiant("Ada", "G1", 21.0), "moyenne > 20");
+            assertThrows(IllegalArgumentException.class, () -> new ex04.Etudiant("Ada", "G1", -0.1), "moyenne < 0");
+            assertThrows(IllegalArgumentException.class, () -> new ex04.Etudiant("Ada", "G1", Double.NaN), "moyenne NaN");
         });
 
-        runTest("noms_admis_tries", () -> {
+        runTest("noms_admis_tries_and_top_n", () -> {
             List<ex04.Etudiant> promo = samplePromo();
             List<String> admis = ex04.AnalyseEtudiants.nomsAdmisTries(promo);
             assertEquals(List.of("Alice", "Charlie", "Diana", "Eve"), admis, "ordre moyenne desc puis nom asc");
             assertEquals(List.of(), ex04.AnalyseEtudiants.nomsAdmisTries(List.of()), "liste vide");
+            List<ex04.Etudiant> top2 = ex04.AnalyseEtudiants.topNAdmis(promo, 2);
+            assertEquals(2, top2.size(), "top 2 taille");
+            assertEquals("Alice", top2.get(0).nom(), "top2[0] = Alice");
+            assertEquals("Charlie", top2.get(1).nom(), "top2[1] = Charlie");
+            assertEquals(List.of(), ex04.AnalyseEtudiants.topNAdmis(promo, 0), "top 0 vide");
+            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.topNAdmis(promo, -1), "n < 0");
         });
 
-        runTest("regrouper_et_moyenne_par_groupe", () -> {
+        runTest("regrouper_et_repartir", () -> {
             List<ex04.Etudiant> promo = samplePromo();
             Map<String, List<ex04.Etudiant>> g = ex04.AnalyseEtudiants.regrouperParGroupe(promo);
             assertEquals(3, g.get("G1").size(), "G1 taille 3");
             assertEquals(2, g.get("G2").size(), "G2 taille 2");
-            Map<String, Double> moy = ex04.AnalyseEtudiants.moyenneParGroupe(promo);
-            assertDoubleEquals((15.0 + 15.0 + 10.0) / 3.0, moy.get("G1"), 1e-9, "moyenne G1");
-            assertDoubleEquals((8.5 + 12.0) / 2.0, moy.get("G2"), 1e-9, "moyenne G2");
+            Map<Boolean, List<ex04.Etudiant>> part = ex04.AnalyseEtudiants.repartirAdmis(promo);
+            assertEquals(4, part.get(true).size(), "4 admis");
+            assertEquals(1, part.get(false).size(), "1 ajourné");
+            assertEquals("Bob", part.get(false).get(0).nom(), "ajourné = Bob");
         });
 
         runTest("major_de_promotion", () -> {
@@ -560,22 +609,34 @@ _TESTS: Dict[str, str] = {
             assertTrue(ex04.AnalyseEtudiants.majorDePromotion(List.of()).isEmpty(), "promo vide");
         });
 
-        runTest("matieres_uniques_triees", () -> {
+        runTest("statistiques_moyennes", () -> {
             List<ex04.Etudiant> promo = samplePromo();
-            List<String> mat = ex04.AnalyseEtudiants.matieresUniquesTriees(promo);
-            assertEquals(List.of("CCC", "Graphes", "Java", "OCaml", "Proba", "Reseaux"), mat, "flatMap distinct sorted");
+            DoubleSummaryStatistics stats = ex04.AnalyseEtudiants.statistiquesMoyennes(promo);
+            assertEquals(5L, stats.getCount(), "count = 5");
+            assertDoubleEquals(8.5, stats.getMin(), 1e-9, "min = 8.5");
+            assertDoubleEquals(15.0, stats.getMax(), 1e-9, "max = 15.0");
+            assertDoubleEquals(12.1, stats.getAverage(), 1e-9, "avg = 12.1");
         });
 
-        runTest("resume_admis_and_null_guards", () -> {
+        runTest("match_count_and_null_guards", () -> {
             List<ex04.Etudiant> promo = samplePromo();
-            assertEquals("Alice, Charlie, Diana, Eve", ex04.AnalyseEtudiants.resumeAdmis(promo), "resumeAdmis");
-            assertEquals("", ex04.AnalyseEtudiants.resumeAdmis(List.of()), "resumeAdmis vide");
+            assertTrue(ex04.AnalyseEtudiants.aUnEchec(promo), "Bob en échec");
+            assertTrue(!ex04.AnalyseEtudiants.tousAdmis(promo), "pas tous admis");
+            List<ex04.Etudiant> tousOk = List.of(new ex04.Etudiant("Ada", "G1", 16.0));
+            assertTrue(!ex04.AnalyseEtudiants.aUnEchec(tousOk), "aucun échec");
+            assertTrue(ex04.AnalyseEtudiants.tousAdmis(tousOk), "tous admis");
+            assertEquals(3L, ex04.AnalyseEtudiants.compterGroupe(promo, "G1"), "G1 = 3");
+            assertEquals(0L, ex04.AnalyseEtudiants.compterGroupe(promo, "G9"), "G9 = 0");
             assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.nomsAdmisTries(null), "null");
             assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.regrouperParGroupe(null), "null");
-            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.moyenneParGroupe(null), "null");
             assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.majorDePromotion(null), "null");
-            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.matieresUniquesTriees(null), "null");
-            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.resumeAdmis(null), "null");
+            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.topNAdmis(null, 2), "null");
+            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.repartirAdmis(null), "null");
+            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.statistiquesMoyennes(null), "null");
+            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.aUnEchec(null), "null");
+            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.tousAdmis(null), "null");
+            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.compterGroupe(null, "G1"), "null");
+            assertThrows(IllegalArgumentException.class, () -> ex04.AnalyseEtudiants.compterGroupe(promo, null), "groupe null");
         });
     }
 }
@@ -640,6 +701,34 @@ _TESTS: Dict[str, str] = {
             assertEquals(new ex05.Position(0, 0), r2.getPosition(), "pas d'état static partagé");
             assertEquals(List.of(), r2.getColisLivres(), "colis r2 vide");
             assertThrows(UnsupportedOperationException.class, () -> r1.getColisLivres().add("X"), "getColisLivres non modifiable");
+        });
+
+        runTest("action_visitor_double_dispatch", () -> {
+            ex05.ActionVisitor<String> fmt = new ex05.ActionVisitor<>() {
+                @Override
+                public String visitDeplacer(ex05.Action.Deplacer a) {
+                    return "DEP:" + a.direction();
+                }
+
+                @Override
+                public String visitRecharger(ex05.Action.Recharger a) {
+                    return "REC:" + a.quantite();
+                }
+
+                @Override
+                public String visitLivrer(ex05.Action.Livrer a) {
+                    return "LIV:" + a.colisId();
+                }
+            };
+            ex05.Action a1 = new ex05.Action.Deplacer(ex05.Direction.NORD);
+            ex05.Action a2 = new ex05.Action.Recharger(5);
+            ex05.Action a3 = new ex05.Action.Livrer("C-42");
+            assertEquals("DEP:NORD", a1.accept(fmt), "accept Deplacer");
+            assertEquals("REC:5", a2.accept(fmt), "accept Recharger");
+            assertEquals("LIV:C-42", a3.accept(fmt), "accept Livrer");
+            assertThrows(IllegalArgumentException.class, () -> a1.accept(null), "accept(null)");
+            assertThrows(IllegalArgumentException.class, () -> a2.accept(null), "accept(null)");
+            assertThrows(IllegalArgumentException.class, () -> a3.accept(null), "accept(null)");
         });
     }
 }
@@ -866,8 +955,8 @@ def get_module_spec() -> ModuleSpec:
         xp=1000,
         prerequisites=[],
         description=(
-            "Maîtrise de Java 17 (POO, généricité & wildcards PECS, records/sealed/Optional, "
-            "exceptions métier & try-with-resources, Streams & Collectors, conception SOLID)."
+            "Maîtrise de Java 17 (POO, généricité & Comparator, records/sealed/Optional/@FunctionalInterface, "
+            "exceptions métier & try-with-resources, Streams & Collectors, conception SOLID & Visitor)."
         ),
         exercises=EXERCISES,
         grade_exercise=grade_exercise,

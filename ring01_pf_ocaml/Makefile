@@ -10,27 +10,27 @@ all: $(EXERCISES)
 
 ex00:
 	@mkdir -p $(BUILD_DIR)
-	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/recursivite.cmo ex00/recursivite.ml
+	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/bases.cmo ex00/bases.ml
 
 ex01:
 	@mkdir -p $(BUILD_DIR)
-	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/listes.cmo ex01/listes.ml
+	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/filtrage.cmo ex01/filtrage.ml
 
 ex02:
 	@mkdir -p $(BUILD_DIR)
-	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/ordre_superieur.cmo ex02/ordre_superieur.ml
+	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/curryfication.cmo ex02/curryfication.ml
 
 ex03:
 	@mkdir -p $(BUILD_DIR)
-	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/arbres.cmo ex03/arbres.ml
+	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/polymorphisme.cmo ex03/polymorphisme.ml
 
 ex04:
 	@mkdir -p $(BUILD_DIR)
-	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/evaluateur.cmo ex04/evaluateur.ml
+	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/recursivite.cmo ex04/recursivite.ml
 
 ex05:
 	@mkdir -p $(BUILD_DIR)
-	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/file.cmo ex05/file.ml
+	$(OCAMLC) $(OCAMLFLAGS) -c -o $(BUILD_DIR)/synthese.cmo ex05/synthese.ml
 
 clean:
 	rm -rf $(BUILD_DIR)

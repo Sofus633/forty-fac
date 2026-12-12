@@ -3,7 +3,7 @@ MOULINETTE ?= ../moulinette
 MODULE := rush00_anglais
 
 EX00_FILE := ex00/vocab_drill.py
-EX01_FILE := ex01/abstract_builder.py
+EX01_FILE := ex01/grammar_comprehension.py
 EX02_FILE := ex02/oral_pitch.py
 
 .PHONY: all check ex00 ex01 ex02 test norm clean help
@@ -36,9 +36,9 @@ clean:
 help:
 	@echo "Targets:"
 	@echo "  make check  - Compile-check all exercise files"
-	@echo "  make ex00   - Grade Exercise 00 (Vocabulary & Connectors)"
-	@echo "  make ex01   - Grade Exercise 01 (Abstract & Trend Analyzer)"
-	@echo "  make ex02   - Grade Exercise 02 (Bonus: Oral Pitch Validator)"
+	@echo "  make ex00   - Grade Exercise 00 (Course Vocab, Connectors & Grammar)"
+	@echo "  make ex01   - Grade Exercise 01 (Countability, Double Comparatives & Units 1-2)"
+	@echo "  make ex02   - Grade Exercise 02 (Bonus: Oral Pitch Validator & /20 Rubric)"
 	@echo "  make test   - Grade all exercises via Moulinette"
 	@echo "  make norm   - Run Norminette checks on $(MODULE)"
 	@echo "  make clean  - Remove Python cache directories"

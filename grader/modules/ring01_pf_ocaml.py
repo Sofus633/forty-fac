@@ -1,4 +1,4 @@
-"""Moulinette grader plugin for Ring 01 — Programmation Fonctionnelle (OCaml)."""
+"""Moulinette grader plugin for Ring 01 — Programmation Fonctionnelle (OCaml, CM1-CM3)."""
 
 from __future__ import annotations
 
@@ -15,74 +15,74 @@ from grader.types import ExerciseGradeResult, ExerciseSpec, ModuleSpec, TestCase
 EXERCISES: List[ExerciseSpec] = [
     ExerciseSpec(
         ex_id="ex00",
-        title="Fonctions, Curryfication & Récursion Terminale",
-        files=["ex00/recursivite.ml"],
+        title="Types de base, conversions explicites & opérateurs",
+        files=["ex00/bases.ml"],
         points=20,
         is_bonus=False,
         hints=[
-            "Utilisez un accumulateur dans une fonction auxiliaire (let rec aux acc ... = ...) pour la récursion terminale.",
-            "N'oubliez pas le mot-clé rec pour toute fonction récursive.",
-            "Validez n < 0 avec invalid_arg pour puissance_rapide, fib_tail et iter.",
+            "En OCaml, les opérateurs flottants portent un point : +., -., *., /. (aucune conversion implicite).",
+            "Utilisez int_of_float et string_of_int pour convertir explicitement.",
+            "La concaténation de chaînes utilise l'opérateur ^.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex01",
-        title="Listes & Filtrage par Motifs",
-        files=["ex01/listes.ml"],
+        title="Filtrage function | ... when ... & let ... in",
+        files=["ex01/filtrage.ml"],
         points=20,
         is_bonus=False,
         hints=[
-            "List.rev, List.sort, List.length, List.flatten, List.concat et List.partition sont interdits.",
-            "renverse est récursive terminale : let rec aux acc = function [] -> acc | x :: xs -> aux (x :: acc) xs.",
-            "Pour tri_fusion, découpez la liste en deux moitiés puis fusionnez-les avec cmp.",
+            "Les motifs d'un function | ... sont testés dans l'ordre : placez les cas particuliers avant _.",
+            "Utilisez des gardes when (ex. | n when n < 0 -> -n) et let ... in pour les valeurs locales.",
+            "calc doit rester totale : renvoyez 0 si op est inconnu ou si le diviseur vaut 0.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex02",
-        title="Fonctions d'Ordre Supérieur",
-        files=["ex02/ordre_superieur.ml"],
+        title="Curryfication, application partielle & fonctions multi-arguments",
+        files=["ex02/curryfication.ml"],
         points=20,
         is_bonus=False,
         hints=[
-            "List.map, List.filter, List.fold_left, List.fold_right et List.map2 sont interdits.",
-            "mon_fold_left f acc (x :: xs) = mon_fold_left f (f acc x) xs (récursive terminale).",
-            "pipe fs x peut s'écrire en une ligne avec mon_fold_left !",
+            "Une fonction curryfiée f a b peut être appliquée partiellement : let distance_origine = distance 0.0 0.0.",
+            "Un opérateur infixe devient préfixe entre parenthèses : let ajoute_deux = (+) 2.",
+            "doubler_plus_un peut s'écrire directement : let doubler_plus_un = affine 2.0 1.0.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex03",
-        title="Types Algébriques, option & Arbres Binaires",
-        files=["ex03/arbres.ml"],
+        title="Polymorphisme paramétrique & combinatoires",
+        files=["ex03/polymorphisme.ml"],
         points=20,
         is_bonus=False,
         hints=[
-            "Pour est_abr, propagez les bornes (min_bound : int option) (max_bound : int option) sur tout le sous-arbre.",
-            "Un arbre Vide est un ABR valide de taille 0 et hauteur 0.",
-            "Ne modifiez pas la définition de type 'a arbre.",
+            "Laissez le typeur inférer le type le plus général ('a, 'b, 'c) sans restreindre aux entiers.",
+            "Attention au sens de composition : app2 f g x = g (f x), alors que compose f g x = f (g x).",
+            "flip f y x échange les deux arguments passés à f : f x y.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex04",
-        title="Évaluateur d'Expressions & Environnement",
-        files=["ex04/evaluateur.ml"],
+        title="Récursivité (let rec) & boucle avec accumulateur",
+        files=["ex04/recursivite.ml"],
         points=20,
         is_bonus=False,
         hints=[
-            "Utilisez List.assoc_opt pour rechercher une variable dans env sans lever Not_found.",
-            "En cas de division par 0, eval doit renvoyer None.",
-            "Dans simplifier, simplifiez d'abord les sous-arbres gauche et droite avant de filtrer le nœud courant.",
+            "N'oubliez pas let rec pour toute fonction récursive et les parenthèses autour de (n - 1).",
+            "Utilisez une fonction auxiliaire récursive terminale avec accumulateur pour fib_tail et pgcd.",
+            "Toutes les fonctions sont totales : renvoyez proprement 0, 1 ou false pour les entrées négatives.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex05",
-        title="BONUS : Modules, Signatures & File Fonctionnelle",
-        files=["ex05/file.ml"],
+        title="BONUS : Synthèse CM1-CM3 — Itération & recherche par accumulateur",
+        files=["ex05/synthese.ml"],
         points=25,
         is_bonus=True,
         hints=[
-            "Représentez la file par (sortie, entree) : enfiler ajoute en tête de entree, defiler retire en tête de sortie.",
-            "Quand sortie est vide lors d'un defiler/tete, inversez entree dans sortie (coût amorti O(1)).",
-            "Toutes les opérations doivent rester purement fonctionnelles (persistantes).",
+            "iter doit être récursive terminale (let rec iter n f x = ...) pour supporter n = 100000.",
+            "Pour premier_diviseur, testez les diviseurs d = 2, 3, ... jusqu'à d * d > n.",
+            "Dans point_fixe f max_iter x, calculez let next = f cur in et arrêtez dès que next = cur.",
         ],
     ),
 ]
@@ -90,12 +90,40 @@ EXERCISES: List[ExerciseSpec] = [
 _EX_MAP: Dict[str, ExerciseSpec] = {ex.ex_id: ex for ex in EXERCISES}
 
 _EXPECTED_BINDINGS: Dict[str, List[str]] = {
-    "ex00": ["pgcd", "puissance_rapide", "fib_tail", "compose", "iter"],
-    "ex01": ["longueur", "renverse", "aplatir", "elimine_doublons", "partition", "tri_fusion"],
-    "ex02": ["mon_map", "mon_filter", "mon_fold_left", "mon_fold_right", "zip_with", "pipe"],
-    "ex03": ["taille", "hauteur", "parcours_infixe", "est_abr", "inserer_abr", "map_arbre"],
-    "ex04": ["eval", "simplifier", "vars_libres"],
-    "ex05": ["FileDeuxListes", "vide", "est_vide", "taille", "enfiler", "tete", "defiler", "vers_liste"],
+    "ex00": [
+        "surface_disque",
+        "celsius_vers_fahrenheit",
+        "arrondi_entier",
+        "etiquette",
+        "est_dans_intervalle",
+    ],
+    "ex01": ["val_abs", "sgn", "est_pair", "max2", "calc", "mention"],
+    "ex02": [
+        "distance",
+        "distance_origine",
+        "ajoute_deux",
+        "applique_sur_2",
+        "affine",
+        "doubler_plus_un",
+    ],
+    "ex03": ["id", "app", "apply", "app2", "const", "flip", "compose", "deux_fois"],
+    "ex04": [
+        "fact",
+        "somme",
+        "sommecarre",
+        "est_carre",
+        "puissance_rapide",
+        "pgcd",
+        "fib_tail",
+    ],
+    "ex05": [
+        "iter",
+        "somme_f",
+        "nb_chiffres",
+        "premier_diviseur",
+        "est_premier",
+        "point_fixe",
+    ],
 }
 
 _FORBIDDEN_PURITY: List[Tuple[re.Pattern[str], str]] = [
@@ -110,23 +138,7 @@ _FORBIDDEN_PURITY: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bObj\.magic\b"), "Obj.magic interdit"),
 ]
 
-_FORBIDDEN_BY_EX: Dict[str, List[Tuple[re.Pattern[str], str]]] = {
-    "ex01": [
-        (re.compile(r"\bList\.length\b"), "List.length interdit dans ex01"),
-        (re.compile(r"\bList\.rev\b"), "List.rev interdit dans ex01"),
-        (re.compile(r"\bList\.flatten\b"), "List.flatten interdit dans ex01"),
-        (re.compile(r"\bList\.concat\b"), "List.concat interdit dans ex01"),
-        (re.compile(r"\bList\.partition\b"), "List.partition interdit dans ex01"),
-        (re.compile(r"\bList\.sort\b"), "List.sort interdit dans ex01"),
-    ],
-    "ex02": [
-        (re.compile(r"\bList\.map\b"), "List.map interdit dans ex02"),
-        (re.compile(r"\bList\.filter\b"), "List.filter interdit dans ex02"),
-        (re.compile(r"\bList\.fold_left\b"), "List.fold_left interdit dans ex02"),
-        (re.compile(r"\bList\.fold_right\b"), "List.fold_right interdit dans ex02"),
-        (re.compile(r"\bList\.map2\b"), "List.map2 interdit dans ex02"),
-    ],
-}
+_FORBIDDEN_BY_EX: Dict[str, List[Tuple[re.Pattern[str], str]]] = {}
 
 _OCAML_HARNESS_HEADER = r"""
 let esc s =
@@ -145,15 +157,8 @@ let assert_true cond msg =
 let assert_eq expected actual msg =
   if expected <> actual then failwith ("ASSERT: " ^ msg)
 
-let assert_invalid_arg f msg =
-  let raised =
-    try ignore (f ()); false
-    with
-    | Failure s when s = "TODO" -> raise (Failure "TODO")
-    | Invalid_argument _ -> true
-    | exn -> failwith ("ASSERT: " ^ msg ^ " (got " ^ Printexc.to_string exn ^ ")")
-  in
-  if not raised then failwith ("ASSERT: " ^ msg ^ " (expected Invalid_argument)")
+let assert_float_eq expected actual eps msg =
+  if abs_float (expected -. actual) > eps then failwith ("ASSERT: " ^ msg)
 
 let run_test name f =
   try
@@ -168,190 +173,199 @@ let run_test name f =
 
 _OCAML_TESTS: Dict[str, Tuple[str, str]] = {
     "ex00": (
-        "Recursivite",
+        "Bases",
         _OCAML_HARNESS_HEADER
         + r"""
 let () =
-  run_test "pgcd_normal_and_edge" (fun () ->
-    assert_eq 6 (Recursivite.pgcd 48 18) "pgcd 48 18 = 6";
-    assert_eq 1 (Recursivite.pgcd 17 31) "pgcd 17 31 = 1";
-    assert_eq 12 (Recursivite.pgcd 12 0) "pgcd 12 0 = 12";
-    assert_eq 6 (Recursivite.pgcd (-48) 18) "pgcd (-48) 18 = 6"
+  run_test "surface_disque_values" (fun () ->
+    assert_float_eq 0.0 (Bases.surface_disque 0.0) 1e-6 "r=0";
+    assert_float_eq 3.141592653589793 (Bases.surface_disque 1.0) 1e-4 "r=1";
+    assert_float_eq 12.566370614359172 (Bases.surface_disque 2.0) 1e-4 "r=2"
   );
-  run_test "puissance_rapide_values" (fun () ->
-    assert_eq 1 (Recursivite.puissance_rapide 5 0) "5^0 = 1";
-    assert_eq 1024 (Recursivite.puissance_rapide 2 10) "2^10 = 1024";
-    assert_eq (-27) (Recursivite.puissance_rapide (-3) 3) "(-3)^3 = -27";
-    assert_invalid_arg (fun () -> Recursivite.puissance_rapide 2 (-1)) "exposant négatif"
+  run_test "celsius_vers_fahrenheit" (fun () ->
+    assert_float_eq 32.0 (Bases.celsius_vers_fahrenheit 0.0) 1e-6 "0 C = 32 F";
+    assert_float_eq 212.0 (Bases.celsius_vers_fahrenheit 100.0) 1e-6 "100 C = 212 F";
+    assert_float_eq (-40.0) (Bases.celsius_vers_fahrenheit (-40.0)) 1e-6 "-40 C = -40 F"
   );
-  run_test "fib_tail_values_and_large" (fun () ->
-    assert_eq 0 (Recursivite.fib_tail 0) "fib 0";
-    assert_eq 1 (Recursivite.fib_tail 1) "fib 1";
-    assert_eq 55 (Recursivite.fib_tail 10) "fib 10";
-    assert_eq 12586269025 (Recursivite.fib_tail 50) "fib 50 (tail-rec)";
-    assert_invalid_arg (fun () -> Recursivite.fib_tail (-2)) "n négatif"
+  run_test "arrondi_entier" (fun () ->
+    assert_eq 2 (Bases.arrondi_entier 2.4) "2.4 -> 2";
+    assert_eq 3 (Bases.arrondi_entier 2.5) "2.5 -> 3";
+    assert_eq (-2) (Bases.arrondi_entier (-2.4)) "-2.4 -> -2";
+    assert_eq (-3) (Bases.arrondi_entier (-2.5)) "-2.5 -> -3"
   );
-  run_test "compose_polymorphic" (fun () ->
-    let f = Recursivite.compose string_of_int (fun x -> x * 2) in
-    assert_eq "14" (f 7) "compose string_of_int (*2) 7"
+  run_test "etiquette_concat" (fun () ->
+    assert_eq "tp_3" (Bases.etiquette "tp" 3) "tp_3";
+    assert_eq "ex_0" (Bases.etiquette "ex" 0) "ex_0"
   );
-  run_test "iter_tail_recursive" (fun () ->
-    assert_eq 5 (Recursivite.iter 0 (fun x -> x + 1) 5) "iter 0";
-    assert_eq 100005 (Recursivite.iter 100000 (fun x -> x + 1) 5) "iter 100000 (tail-rec)";
-    assert_invalid_arg (fun () -> Recursivite.iter (-1) (fun x -> x) 0) "iter n < 0"
+  run_test "est_dans_intervalle" (fun () ->
+    assert_true (Bases.est_dans_intervalle 0 10 0) "borne inf";
+    assert_true (Bases.est_dans_intervalle 0 10 10) "borne sup";
+    assert_true (Bases.est_dans_intervalle 0 10 5) "milieu";
+    assert_true (not (Bases.est_dans_intervalle 0 10 (-1))) "hors borne inf";
+    assert_true (not (Bases.est_dans_intervalle 0 10 11)) "hors borne sup"
   )
 """,
     ),
     "ex01": (
-        "Listes",
+        "Filtrage",
         _OCAML_HARNESS_HEADER
         + r"""
 let () =
-  run_test "longueur_and_renverse" (fun () ->
-    assert_eq 0 (Listes.longueur []) "longueur []";
-    assert_eq 4 (Listes.longueur [1; 2; 3; 4]) "longueur [1;2;3;4]";
-    assert_eq [] (Listes.renverse []) "renverse []";
-    assert_eq [4; 3; 2; 1] (Listes.renverse [1; 2; 3; 4]) "renverse [1;2;3;4]"
+  run_test "val_abs_and_sgn" (fun () ->
+    assert_eq 0 (Filtrage.val_abs 0) "val_abs 0";
+    assert_eq 7 (Filtrage.val_abs 7) "val_abs 7";
+    assert_eq 7 (Filtrage.val_abs (-7)) "val_abs (-7)";
+    assert_eq 1 (Filtrage.sgn 42) "sgn 42";
+    assert_eq 0 (Filtrage.sgn 0) "sgn 0";
+    assert_eq (-1) (Filtrage.sgn (-5)) "sgn (-5)"
   );
-  run_test "aplatir_nested" (fun () ->
-    assert_eq [] (Listes.aplatir []) "aplatir []";
-    assert_eq [1; 2; 3; 4; 5] (Listes.aplatir [[1; 2]; []; [3]; [4; 5]]) "aplatir"
+  run_test "est_pair_and_max2" (fun () ->
+    assert_true (Filtrage.est_pair 0) "0 pair";
+    assert_true (Filtrage.est_pair (-4)) "-4 pair";
+    assert_true (not (Filtrage.est_pair 3)) "3 impair";
+    assert_eq 9 (Filtrage.max2 4 9) "max2 4 9";
+    assert_eq 9 (Filtrage.max2 9 4) "max2 9 4";
+    assert_eq (-2) (Filtrage.max2 (-2) (-5)) "max2 negatifs"
   );
-  run_test "elimine_doublons_order" (fun () ->
-    assert_eq [] (Listes.elimine_doublons []) "elimine_doublons []";
-    assert_eq [1; 2; 3; 4] (Listes.elimine_doublons [1; 2; 1; 3; 2; 4; 3]) "première occurrence"
+  run_test "calc_ops_and_total" (fun () ->
+    assert_eq 11 (Filtrage.calc "+" 7 4) "7 + 4";
+    assert_eq 3 (Filtrage.calc "-" 7 4) "7 - 4";
+    assert_eq 28 (Filtrage.calc "*" 7 4) "7 * 4";
+    assert_eq 3 (Filtrage.calc "/" 13 4) "13 / 4";
+    assert_eq 0 (Filtrage.calc "/" 10 0) "div par 0 -> 0";
+    assert_eq 0 (Filtrage.calc "?" 10 2) "op inconnu -> 0"
   );
-  run_test "partition_order" (fun () ->
-    assert_eq ([2; 4; 6], [1; 3; 5])
-      (Listes.partition (fun x -> x mod 2 = 0) [1; 2; 3; 4; 5; 6])
-      "partition pairs/impairs"
-  );
-  run_test "tri_fusion_int_and_desc" (fun () ->
-    assert_eq [] (Listes.tri_fusion compare []) "tri []";
-    assert_eq [1] (Listes.tri_fusion compare [1]) "tri [1]";
-    assert_eq [1; 2; 3; 4; 5; 5; 9] (Listes.tri_fusion compare [5; 2; 9; 1; 5; 3; 4]) "tri asc";
-    assert_eq [9; 5; 3; 1] (Listes.tri_fusion (fun a b -> compare b a) [3; 9; 1; 5]) "tri desc"
+  run_test "mention_thresholds" (fun () ->
+    assert_eq "TB" (Filtrage.mention 18) "18 -> TB";
+    assert_eq "TB" (Filtrage.mention 16) "16 -> TB";
+    assert_eq "B" (Filtrage.mention 14) "14 -> B";
+    assert_eq "AB" (Filtrage.mention 12) "12 -> AB";
+    assert_eq "P" (Filtrage.mention 10) "10 -> P";
+    assert_eq "Ajourne" (Filtrage.mention 9) "9 -> Ajourne"
   )
 """,
     ),
     "ex02": (
-        "Ordre_superieur",
+        "Curryfication",
         _OCAML_HARNESS_HEADER
         + r"""
 let () =
-  run_test "mon_map_and_filter" (fun () ->
-    assert_eq [2; 4; 6] (Ordre_superieur.mon_map (fun x -> x * 2) [1; 2; 3]) "mon_map";
-    assert_eq [] (Ordre_superieur.mon_map (fun x -> x + 1) []) "mon_map []";
-    assert_eq [2; 4] (Ordre_superieur.mon_filter (fun x -> x mod 2 = 0) [1; 2; 3; 4; 5]) "mon_filter"
+  run_test "distance_and_origine" (fun () ->
+    assert_float_eq 5.0 (Curryfication.distance 1.0 2.0 4.0 6.0) 1e-6 "distance 3-4-5";
+    assert_float_eq 0.0 (Curryfication.distance 2.0 3.0 2.0 3.0) 1e-6 "distance nulle";
+    assert_float_eq 5.0 (Curryfication.distance_origine 3.0 4.0) 1e-6 "distance_origine 3 4";
+    assert_float_eq 13.0 (Curryfication.distance_origine (-5.0) 12.0) 1e-6 "distance_origine -5 12"
   );
-  run_test "mon_fold_left_and_right" (fun () ->
-    assert_eq 15 (Ordre_superieur.mon_fold_left (+) 0 [1; 2; 3; 4; 5]) "fold_left sum";
-    assert_eq (-10) (Ordre_superieur.mon_fold_left (-) 0 [1; 2; 3; 4]) "fold_left order";
-    assert_eq (-2) (Ordre_superieur.mon_fold_right (-) [1; 2; 3; 4] 0) "fold_right order"
+  run_test "ajoute_deux_and_applique_sur_2" (fun () ->
+    assert_eq 5 (Curryfication.ajoute_deux 3) "ajoute_deux 3";
+    assert_eq 0 (Curryfication.ajoute_deux (-2)) "ajoute_deux (-2)";
+    assert_eq 6 (Curryfication.applique_sur_2 (fun x -> x * 3)) "applique_sur_2 (*3)";
+    assert_eq "2" (Curryfication.applique_sur_2 string_of_int) "applique_sur_2 string_of_int"
   );
-  run_test "zip_with_shortest" (fun () ->
-    assert_eq [11; 22; 33] (Ordre_superieur.zip_with (+) [1; 2; 3; 4] [10; 20; 30]) "zip_with";
-    assert_eq [] (Ordre_superieur.zip_with (+) [] [1; 2]) "zip_with empty"
-  );
-  run_test "pipe_order" (fun () ->
-    let res = Ordre_superieur.pipe [(fun x -> x + 1); (fun x -> x * 3); (fun x -> x - 2)] 4 in
-    assert_eq 13 res "((4+1)*3)-2 = 13";
-    assert_eq 42 (Ordre_superieur.pipe [] 42) "pipe []"
+  run_test "affine_and_doubler_plus_un" (fun () ->
+    assert_float_eq 11.0 (Curryfication.affine 3.0 2.0 3.0) 1e-6 "3*3 + 2";
+    assert_float_eq 1.0 (Curryfication.doubler_plus_un 0.0) 1e-6 "2*0 + 1";
+    assert_float_eq 9.0 (Curryfication.doubler_plus_un 4.0) 1e-6 "2*4 + 1"
   )
 """,
     ),
     "ex03": (
-        "Arbres",
+        "Polymorphisme",
         _OCAML_HARNESS_HEADER
         + r"""
 let () =
-  run_test "taille_hauteur_vide_et_arbre" (fun () ->
-    assert_eq 0 (Arbres.taille Arbres.Vide) "taille Vide";
-    assert_eq 0 (Arbres.hauteur Arbres.Vide) "hauteur Vide";
-    let t = Arbres.Noeud (5, Arbres.Noeud (3, Arbres.Vide, Arbres.Vide), Arbres.Noeud (8, Arbres.Noeud (6, Arbres.Vide, Arbres.Vide), Arbres.Vide)) in
-    assert_eq 4 (Arbres.taille t) "taille = 4";
-    assert_eq 3 (Arbres.hauteur t) "hauteur = 3"
+  run_test "id_app_apply" (fun () ->
+    assert_eq 42 (Polymorphisme.id 42) "id int";
+    assert_eq "upec" (Polymorphisme.id "upec") "id string";
+    assert_eq 10 (Polymorphisme.app (fun x -> x + 1) 9) "app";
+    assert_eq "7" (Polymorphisme.apply 7 string_of_int) "apply"
   );
-  run_test "parcours_infixe" (fun () ->
-    let t = Arbres.Noeud (5, Arbres.Noeud (3, Arbres.Noeud (1, Arbres.Vide, Arbres.Vide), Arbres.Noeud (4, Arbres.Vide, Arbres.Vide)), Arbres.Noeud (8, Arbres.Vide, Arbres.Vide)) in
-    assert_eq [1; 3; 4; 5; 8] (Arbres.parcours_infixe t) "parcours infixe"
+  run_test "app2_and_compose" (fun () ->
+    assert_eq "14" (Polymorphisme.app2 (fun x -> x * 2) string_of_int 7) "app2";
+    assert_eq "14" (Polymorphisme.compose string_of_int (fun x -> x * 2) 7) "compose"
   );
-  run_test "est_abr_strict_and_deep_violation" (fun () ->
-    assert_true (Arbres.est_abr Arbres.Vide) "Vide est ABR";
-    let ok = Arbres.Noeud (10, Arbres.Noeud (5, Arbres.Vide, Arbres.Noeud (7, Arbres.Vide, Arbres.Vide)), Arbres.Noeud (15, Arbres.Vide, Arbres.Vide)) in
-    assert_true (Arbres.est_abr ok) "ABR valide";
-    let bad = Arbres.Noeud (10, Arbres.Noeud (5, Arbres.Vide, Arbres.Noeud (12, Arbres.Vide, Arbres.Vide)), Arbres.Noeud (15, Arbres.Vide, Arbres.Vide)) in
-    assert_true (not (Arbres.est_abr bad)) "12 dans sous-arbre gauche de 10 => pas ABR"
-  );
-  run_test "inserer_abr_and_map_arbre" (fun () ->
-    let t = List.fold_left (fun acc x -> Arbres.inserer_abr x acc) Arbres.Vide [5; 3; 8; 1; 4; 3] in
-    assert_true (Arbres.est_abr t) "résultat est ABR";
-    assert_eq [1; 3; 4; 5; 8] (Arbres.parcours_infixe t) "insertion sans doublon";
-    let t2 = Arbres.map_arbre (fun x -> x * 10) t in
-    assert_eq [10; 30; 40; 50; 80] (Arbres.parcours_infixe t2) "map_arbre"
+  run_test "const_flip_deux_fois" (fun () ->
+    assert_eq "ok" (Polymorphisme.const "ok" 999) "const";
+    assert_eq 7 (Polymorphisme.flip ( - ) 3 10) "flip (-) 3 10 = 7";
+    assert_eq 16 (Polymorphisme.deux_fois (fun x -> x * 2) 4) "deux_fois (*2) 4";
+    assert_eq "aa!" (Polymorphisme.deux_fois (fun s -> "a" ^ s) "!") "deux_fois string"
   )
 """,
     ),
     "ex04": (
-        "Evaluateur",
+        "Recursivite",
         _OCAML_HARNESS_HEADER
         + r"""
 let () =
-  run_test "eval_env_and_ops" (fun () ->
-    let env = [("x", 6); ("y", 2)] in
-    let e = Evaluateur.Add (Evaluateur.Mul (Evaluateur.Var "x", Evaluateur.Const 3), Evaluateur.Div (Evaluateur.Var "x", Evaluateur.Var "y")) in
-    assert_eq (Some 21) (Evaluateur.eval env e) "6*3 + 6/2 = 21"
+  run_test "fact_somme_sommecarre" (fun () ->
+    assert_eq 1 (Recursivite.fact 0) "fact 0";
+    assert_eq 1 (Recursivite.fact (-3)) "fact (-3)";
+    assert_eq 120 (Recursivite.fact 5) "fact 5";
+    assert_eq 0 (Recursivite.somme 0) "somme 0";
+    assert_eq 0 (Recursivite.somme (-2)) "somme (-2)";
+    assert_eq 55 (Recursivite.somme 10) "somme 10";
+    assert_eq 0 (Recursivite.sommecarre 0) "sommecarre 0";
+    assert_eq 14 (Recursivite.sommecarre 3) "sommecarre 3"
   );
-  run_test "eval_div_zero_and_unbound" (fun () ->
-    let env = [("x", 5)] in
-    assert_eq None (Evaluateur.eval env (Evaluateur.Div (Evaluateur.Var "x", Evaluateur.Const 0))) "div par 0 -> None";
-    assert_eq None (Evaluateur.eval env (Evaluateur.Add (Evaluateur.Const 1, Evaluateur.Var "z"))) "variable inconnue -> None"
+  run_test "est_carre_values" (fun () ->
+    assert_true (Recursivite.est_carre 0) "0 est carre";
+    assert_true (Recursivite.est_carre 1) "1 est carre";
+    assert_true (Recursivite.est_carre 9) "9 est carre";
+    assert_true (not (Recursivite.est_carre 8)) "8 pas carre";
+    assert_true (not (Recursivite.est_carre (-4))) "-4 pas carre"
   );
-  run_test "simplifier_identities_and_folding" (fun () ->
-    let e = Evaluateur.Add (Evaluateur.Mul (Evaluateur.Var "x", Evaluateur.Const 1), Evaluateur.Mul (Evaluateur.Var "y", Evaluateur.Const 0)) in
-    assert_eq (Evaluateur.Var "x") (Evaluateur.simplifier e) "x*1 + y*0 -> x";
-    let folded = Evaluateur.Add (Evaluateur.Const 2, Evaluateur.Mul (Evaluateur.Const 3, Evaluateur.Const 4)) in
-    assert_eq (Evaluateur.Const 14) (Evaluateur.simplifier folded) "constant folding"
+  run_test "puissance_rapide_values" (fun () ->
+    assert_eq 1 (Recursivite.puissance_rapide 5 0) "5^0 = 1";
+    assert_eq 1 (Recursivite.puissance_rapide 5 (-2)) "n < 0 -> 1";
+    assert_eq 1024 (Recursivite.puissance_rapide 2 10) "2^10 = 1024";
+    assert_eq (-27) (Recursivite.puissance_rapide (-3) 3) "(-3)^3 = -27"
   );
-  run_test "vars_libres_sorted_unique" (fun () ->
-    let e = Evaluateur.Add (Evaluateur.Mul (Evaluateur.Var "z", Evaluateur.Var "a"), Evaluateur.Sub (Evaluateur.Var "m", Evaluateur.Var "a")) in
-    assert_eq ["a"; "m"; "z"] (Evaluateur.vars_libres e) "vars_libres triées uniques";
-    assert_eq [] (Evaluateur.vars_libres (Evaluateur.Const 42)) "const -> []"
+  run_test "pgcd_and_fib_tail" (fun () ->
+    assert_eq 6 (Recursivite.pgcd 48 18) "pgcd 48 18";
+    assert_eq 1 (Recursivite.pgcd 17 31) "pgcd 17 31";
+    assert_eq 12 (Recursivite.pgcd 12 0) "pgcd 12 0";
+    assert_eq 6 (Recursivite.pgcd (-48) 18) "pgcd (-48) 18";
+    assert_eq 0 (Recursivite.fib_tail 0) "fib 0";
+    assert_eq 0 (Recursivite.fib_tail (-2)) "fib (-2)";
+    assert_eq 1 (Recursivite.fib_tail 1) "fib 1";
+    assert_eq 55 (Recursivite.fib_tail 10) "fib 10";
+    assert_eq 12586269025 (Recursivite.fib_tail 50) "fib 50 (tail-rec)"
   )
 """,
     ),
     "ex05": (
-        "File",
+        "Synthese",
         _OCAML_HARNESS_HEADER
         + r"""
 let () =
-  run_test "file_empty_and_fifo" (fun () ->
-    let q0 = File.FileDeuxListes.vide in
-    assert_true (File.FileDeuxListes.est_vide q0) "vide";
-    assert_eq 0 (File.FileDeuxListes.taille q0) "taille 0";
-    assert_eq None (File.FileDeuxListes.tete q0) "tete vide";
-    assert_eq None (File.FileDeuxListes.defiler q0) "defiler vide";
-    let q1 = File.FileDeuxListes.enfiler 1 q0 in
-    let q2 = File.FileDeuxListes.enfiler 2 q1 in
-    let q3 = File.FileDeuxListes.enfiler 3 q2 in
-    assert_eq 3 (File.FileDeuxListes.taille q3) "taille 3";
-    assert_eq (Some 1) (File.FileDeuxListes.tete q3) "tete = 1";
-    assert_eq [1; 2; 3] (File.FileDeuxListes.vers_liste q3) "vers_liste FIFO"
+  run_test "iter_tail_rec" (fun () ->
+    assert_eq 5 (Synthese.iter 0 (fun x -> x + 1) 5) "iter 0";
+    assert_eq 5 (Synthese.iter (-3) (fun x -> x + 1) 5) "iter neg";
+    assert_eq 100005 (Synthese.iter 100000 (fun x -> x + 1) 5) "iter 100000"
   );
-  run_test "file_defiler_and_persistence" (fun () ->
-    let q = File.FileDeuxListes.(vide |> enfiler "a" |> enfiler "b" |> enfiler "c") in
-    match File.FileDeuxListes.defiler q with
-    | None -> assert_true false "defiler non vide"
-    | Some (x, q') ->
-        assert_eq "a" x "premier sorti = a";
-        assert_eq ["b"; "c"] (File.FileDeuxListes.vers_liste q') "reste [b; c]";
-        assert_eq ["a"; "b"; "c"] (File.FileDeuxListes.vers_liste q) "persistance de q"
+  run_test "somme_f_and_nb_chiffres" (fun () ->
+    assert_eq 0 (Synthese.somme_f (fun i -> i) 0) "somme_f 0";
+    assert_eq 14 (Synthese.somme_f (fun i -> i * i) 3) "somme_f i^2 (3)";
+    assert_eq 1 (Synthese.nb_chiffres 0) "nb_chiffres 0";
+    assert_eq 1 (Synthese.nb_chiffres 7) "nb_chiffres 7";
+    assert_eq 2 (Synthese.nb_chiffres 42) "nb_chiffres 42";
+    assert_eq 3 (Synthese.nb_chiffres (-100)) "nb_chiffres -100"
   );
-  run_test "file_interleaved_ops" (fun () ->
-    let q = File.FileDeuxListes.(vide |> enfiler 10 |> enfiler 20) in
-    let q = match File.FileDeuxListes.defiler q with Some (10, q') -> q' | _ -> failwith "bad" in
-    let q = File.FileDeuxListes.(q |> enfiler 30 |> enfiler 40) in
-    assert_eq [20; 30; 40] (File.FileDeuxListes.vers_liste q) "interleaved FIFO"
+  run_test "premier_diviseur_and_est_premier" (fun () ->
+    assert_eq 0 (Synthese.premier_diviseur 1) "diviseur 1";
+    assert_eq 0 (Synthese.premier_diviseur (-5)) "diviseur -5";
+    assert_eq 2 (Synthese.premier_diviseur 2) "diviseur 2";
+    assert_eq 3 (Synthese.premier_diviseur 15) "diviseur 15";
+    assert_eq 17 (Synthese.premier_diviseur 17) "diviseur 17";
+    assert_true (not (Synthese.est_premier 1)) "1 pas premier";
+    assert_true (Synthese.est_premier 2) "2 premier";
+    assert_true (Synthese.est_premier 29) "29 premier";
+    assert_true (not (Synthese.est_premier 25)) "25 pas premier"
+  );
+  run_test "point_fixe" (fun () ->
+    assert_eq 0 (Synthese.point_fixe (fun x -> x / 2) 20 100) "x/2 converge vers 0";
+    assert_eq 25 (Synthese.point_fixe (fun x -> x / 2) 2 100) "limite max_iter = 2";
+    assert_eq 10 (Synthese.point_fixe (fun x -> x + 1) 0 10) "max_iter = 0"
   )
 """,
     ),
@@ -443,13 +457,13 @@ def _static_binding_report(ex_id: str, raw_src: str) -> Tuple[List[TestCaseResul
     todo_count = len(re.findall(r'failwith\s+"TODO"', raw_src))
     summary_parts = [
         "OCaml compiler (ocamlc) not found — install with: sudo apt install ocaml (or opam init)",
-        f"Static purity check: OK",
+        "Static purity check: OK",
         f"Bindings found: {len(_EXPECTED_BINDINGS.get(ex_id, [])) - len(missing_bindings)}/{len(_EXPECTED_BINDINGS.get(ex_id, []))}",
     ]
     if missing_bindings:
         summary_parts.append("Missing bindings: " + ", ".join(missing_bindings))
     if todo_count > 0:
-        summary_parts.append(f"Remaining TODO stubs: {todo_count} (failwith \"TODO\")")
+        summary_parts.append(f'Remaining TODO stubs: {todo_count} (failwith "TODO")')
     return tests, "\n".join(summary_parts)
 
 
@@ -655,9 +669,9 @@ def get_module_spec() -> ModuleSpec:
         xp=1000,
         prerequisites=[],
         description=(
-            "Programmation fonctionnelle pure en OCaml : curryfication, récursion terminale, "
-            "listes et filtrage par motifs, ordre supérieur, types algébriques & arbres, "
-            "évaluateur d'expressions, modules et files persistantes."
+            "Programmation fonctionnelle pure en OCaml (CM1-CM3) : types de base et conversions, "
+            "filtrage function/when et let ... in, curryfication et application partielle, "
+            "polymorphisme paramétrique et combinatoires, récursivité let rec et accumulateurs."
         ),
         exercises=EXERCISES,
         grade_exercise=grade_exercise,

@@ -1,4 +1,4 @@
-"""Ring 02 - ex01: Représentations, Degrés & Graphes Spéciaux.
+"""Ring 02 - ex02: Représentations, Degrés, Sous-graphes & Puissances de Matrices.
 
 Bibliothèque standard Python uniquement.
 Imports interdits : networkx, igraph, scipy.
@@ -57,6 +57,34 @@ def is_complete(adj: dict[Any, list[Any]]) -> bool:
     raise NotImplementedError("TODO")
 
 
-def transpose_graph(adj: dict[Any, list[Any]]) -> dict[Any, list[Any]]:
-    """Retourne le graphe orienté transposé G^T (listes de voisins triées)."""
+def complement_graph(adj: dict[Any, list[Any]]) -> dict[Any, list[Any]]:
+    """Retourne le graphe complémentaire G_bar d'un graphe simple non orienté (voisins triés)."""
+    raise NotImplementedError("TODO")
+
+
+def induced_subgraph(
+    adj: dict[Any, list[Any]], subset: set[Any]
+) -> dict[Any, list[Any]]:
+    """Retourne le sous-graphe induit G(subset).
+
+    Lève ValueError si subset contient un sommet absent de adj.
+    """
+    raise NotImplementedError("TODO")
+
+
+def matrix_power_walks(matrix: list[list[int]], r: int) -> list[list[int]]:
+    """Calcule la puissance A^r (nombre de chaînes de longueur r).
+
+    Pour r == 0, retourne la matrice identité I_n.
+    Lève ValueError si r < 0 ou si la matrice n'est pas carrée.
+    """
+    raise NotImplementedError("TODO")
+
+
+def is_connected_matrix(matrix: list[list[int]]) -> bool:
+    """Teste la connexité d'un graphe non orienté via la somme des puissances de A.
+
+    Pour n <= 1 retourne True ; pour n >= 2, teste si sum_{i=1}^n A^i a tous ses
+    coefficients strictement positifs.
+    """
     raise NotImplementedError("TODO")

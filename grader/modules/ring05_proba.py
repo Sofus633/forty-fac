@@ -18,38 +18,38 @@ SUBPROCESS_TIMEOUT = 10
 EXERCISES: list[ExerciseSpec] = [
     ExerciseSpec(
         ex_id="ex00",
-        title="Dénombrement & Formule de Bayes",
+        title="Dénombrement, Algèbre d'Événements & Bayes",
         files=["ex00/denombrement_bayes.py"],
         points=20,
         is_bonus=False,
         hints=[
-            "Utilisez math.perm(n, k), math.comb(n, k) et math.factorial(n) (Python stdlib) après avoir validé n >= 0 et k >= 0.",
-            "Pour total_probability et bayes_theorem, vérifiez que sum(priors) vaut 1 (à 1e-6 près) et que toutes les probabilités sont dans [0, 1].",
-            "Pour bayes_theorem, le dénominateur est P(A) = total_probability(priors, conditionals) ; levez ValueError si P(A) == 0.",
+            "Utilisez math.factorial(n), math.perm(n, k) et math.comb(n, k) (stdlib) après avoir validé n >= 0 et k >= 0.",
+            "Pour l'algèbre d'événements : P(A U B) = P(A)+P(B)-P(A∩B), P(A Δ B) = P(A)+P(B)-2P(A∩B), P(A|B) = P(A∩B)/P(B).",
+            "Pour bayes_theorem, vérifiez sum(priors) == 1 (à 1e-6 près) et levez ValueError si P(A) == 0 ou index hors bornes.",
         ],
     ),
     ExerciseSpec(
         ex_id="ex01",
-        title="Variables Aléatoires Discrètes",
+        title="Variables Aléatoires Discrètes & Transfert",
         files=["ex01/va_discretes.py"],
         points=20,
         is_bonus=False,
         hints=[
             "Une PMF est valide ssi elle est non vide, toutes ses valeurs sont dans [0, 1] et abs(sum(pmf.values()) - 1.0) <= tol.",
-            "La fonction de répartition F_X(x) somme P(X = k) pour tous les k <= x (pas seulement les entiers exacts).",
-            "Par Koenig-Huygens, Var(X) = E[X^2] - E[X]^2 ; utilisez max(0.0, ...) pour éviter un -1e-17 dû aux flottants.",
+            "Pour interval_prob, utilisez P(a < X <= b) = cdf(pmf, b) - cdf(pmf, a) (et 0.0 si a >= b).",
+            "Pour transform_pmf(pmf, g), cumulez P(X = x) dans res[g(x)] pour gérer les fonctions g non injectives (ex. X^2).",
         ],
     ),
     ExerciseSpec(
         ex_id="ex02",
-        title="Lois Usuelles Discrètes",
+        title="Les 5 Lois Usuelles Discrètes UPEC",
         files=["ex02/lois_usuelles.py"],
         points=20,
         is_bonus=False,
         hints=[
-            "Attention à la convention du cours UPEC : Geom(p) est sur N* = {1, 2, ...} avec P(X=k) = p*(1-p)^(k-1), E[X] = 1/p, Var(X) = (1-p)/p^2.",
-            "Pour Hypergéométrique H(N, K, n), P(X=k) = comb(K, k) * comb(N-K, n-k) / comb(N, n) si max(0, n-(N-K)) <= k <= min(n, K), sinon 0.0.",
-            "Pour Poisson(lam), utilisez math.exp(-lam + k*math.log(lam) - math.lgamma(k + 1)) pour éviter les débordements sur k! quand k est grand.",
+            "Pour Unif({1, ..., n}) (n >= 1) : P(X=k)=1/n si 1 <= k <= n, E[X]=(n+1)/2 et Var(X)=(n^2 - 1)/12.",
+            "Convention UPEC : Geom(p) est sur N* = {1, 2, ...} avec P(X=k) = p*(1-p)^(k-1), E[X] = 1/p, Var(X) = (1-p)/p^2.",
+            "Pour Poisson(lam), utilisez math.exp(-lam + k*math.log(lam) - math.lgamma(k + 1)) pour éviter les débordements sur k!.",
         ],
     ),
     ExerciseSpec(
@@ -61,31 +61,31 @@ EXERCISES: list[ExerciseSpec] = [
         hints=[
             "Ne confondez pas lignes et colonnes : marginal_x somme sur y pour chaque x, marginal_y somme sur x pour chaque y.",
             "Pour are_va_independent, vérifiez TOUTES les paires (x, y) du produit cartésien support(X) x support(Y) : une case absente vaut 0.0 !",
-            "Pour sum_distribution, regroupez les probabilités P(X=x, Y=y) selon la clé s = x + y.",
+            "Pour independent_convolution, vérifiez que pmf_x et pmf_y sont valides puis cumulez px * py dans res[x + y].",
         ],
     ),
     ExerciseSpec(
         ex_id="ex04",
-        title="Covariance, Corrélation & Transformations",
+        title="Covariance, Corrélation & Inégalités (Markov / Bienaymé-Tchebychev)",
         files=["ex04/covariance.py"],
         points=20,
         is_bonus=False,
         hints=[
             "Cov(X, Y) = E[XY] - E[X]*E[Y] ; attention à ne jamais supposer Cov(X, Y) == 0 => indépendance.",
-            "Var(aX + bY + c) = a^2 Var(X) + b^2 Var(Y) + 2*a*b*Cov(X, Y) — la constante c disparaît et attention au signe de 2*a*b !",
-            "La borne de Bienaymé-Tchebychev est min(1.0, Var(X) / epsilon^2) (une probabilité ne dépasse jamais 1).",
+            "Var(aX + bY + c) = a^2 Var(X) + b^2 Var(Y) + 2*a*b*Cov(X, Y) — la constante c disparaît.",
+            "Markov : min(1.0, E[X] / a) pour E[X] >= 0, a > 0 ; Bienaymé-Tchebychev : min(1.0, Var(X) / epsilon^2).",
         ],
     ),
     ExerciseSpec(
         ex_id="ex05",
-        title="BONUS : Simulateur Monte Carlo & Convergence",
-        files=["ex05/monte_carlo.py"],
+        title="BONUS : Séries Numériques & Études de Cas UPEC",
+        files=["ex05/series_et_modeles.py"],
         points=25,
         is_bonus=True,
         hints=[
-            "Créez un générateur local rng = random.Random(seed) dans chaque fonction pour garantir la reproductibilité sans toucher à l'état global.",
-            "Pour sample_discrete par inversion de CDF, triez les clés de pmf, construisez les probabilités cumulées et tirez u = rng.random().",
-            "Pour verify_lln, appelez sample_discrete(pmf, n_samples, seed=seed), calculez la moyenne empirique et comparez à sum(x*p).",
+            "Série géométrique : converge ssi |x| < 1 et vaut 1 / (1 - x) ; Riemann : converge ssi alpha > 1.",
+            "Pour complete_joint_table, vérifiez qu'aucune proba n'est négative, que missing_key est absente et que 1 - sum >= 0.",
+            "Pour affine_gain_analysis, calculez la loi de G = aX + b, E[G] = aE[X] + b, Var(G) = a^2 Var(X) et risk_negative = P(G < 0).",
         ],
     ),
 ]
@@ -223,12 +223,13 @@ def assert_eq(got, expected, msg=""):
 
 def assert_close(got, expected, tol=1e-6, msg=""):
     if not isinstance(got, (int, float)) or math.isnan(got) or abs(got - expected) > tol:
-        raise AssertionError(f"{msg or 'Écart flottant trop grand'}|||{expected!r} (±{tol})|||{got!r}")
+        raise AssertionError(
+            f"{msg or 'Écart flottant trop grand'}|||{expected!r} (±{tol})|||{got!r}"
+        )
 
 def assert_dict_close(got, expected, tol=1e-6, msg=""):
     if not isinstance(got, dict):
         raise AssertionError(f"{msg or 'dict attendu'}|||dict|||{type(got).__name__}")
-    # Filter near-zero keys only if absent in expected
     for k, v in expected.items():
         if k not in got:
             raise AssertionError(f"{msg}: clé manquante {k!r}|||{expected!r}|||{got!r}")
@@ -251,7 +252,8 @@ def assert_raises(exc_type, fn, *args, **kwargs):
         raise
     except Exception as other:
         raise AssertionError(
-            f"Exception attendue {exc_type.__name__}, reçue {type(other).__name__}|||{exc_type.__name__}|||{type(other).__name__}"
+            f"Exception attendue {exc_type.__name__}, reçue {type(other).__name__}"
+            f"|||{exc_type.__name__}|||{type(other).__name__}"
         )
     raise AssertionError(
         f"Devait lever {exc_type.__name__}|||{exc_type.__name__}|||retour {res!r}"
@@ -274,74 +276,103 @@ sys.__stdout__.write(SENTINEL + json.dumps({"import_error": "", "results": resul
 _TEST_SCRIPTS: dict[str, str] = {
     "ex00": r"""
 def t_combinatorics():
+    assert_eq(mod.permutations(0), 1, "0! = 1")
+    assert_eq(mod.permutations(5), 120, "5! = 120")
     assert_eq(mod.arrangements(5, 3), 60, "A(5, 3) = 60")
     assert_eq(mod.arrangements(5, 0), 1, "A(5, 0) = 1")
     assert_eq(mod.arrangements(3, 5), 0, "A(3, 5) = 0")
     assert_eq(mod.combinations(10, 3), 120, "C(10, 3) = 120")
     assert_eq(mod.combinations(5, 7), 0, "C(5, 7) = 0")
-    # ANANAS : 6 lettres -> A:3, N:2, S:1 => 6!/(3!2!1!) = 60
-    assert_eq(mod.permutations_with_repetition(6, [3, 2, 1]), 60, "ANANAS = 60")
+    assert_raises(ValueError, mod.permutations, -1)
     assert_raises(ValueError, mod.arrangements, -1, 2)
     assert_raises(ValueError, mod.combinations, 4, -1)
-    assert_raises(ValueError, mod.permutations_with_repetition, 6, [3, 2])
+
+def t_antispam_td1_supp():
+    # api_td1_supp_slides.pdf: P(A)=0.3, P(B)=0.5, P(A ∩ B)=0.2
+    assert_close(mod.prob_union(0.3, 0.5, 0.2), 0.6, msg="P(A U B) = 0.6")
+    assert_close(mod.prob_sym_diff(0.3, 0.5, 0.2), 0.4, msg="P(A Δ B) = 0.4")
+    assert_close(mod.prob_conditional(0.2, 0.5), 0.4, msg="P(A | B) = 0.4")
+    assert_close(mod.prob_conditional(0.2, 0.3), 2 / 3, msg="P(B | A) = 2/3")
+    assert_eq(mod.are_independent(0.3, 0.5, 0.2), False, "A et B non indépendants")
+    # Partie 2: P(S)=0.2, P(A|S)=0.7, P(A|non S)=0.2 => P(A)=0.3, P(S|A)=7/15
+    assert_close(mod.total_probability([0.2, 0.8], [0.7, 0.2]), 0.3, msg="P(A) anti-spam")
+    assert_close(mod.bayes_theorem([0.2, 0.8], [0.7, 0.2], 0), 7 / 15, msg="P(S | A)")
 
 def t_bayes_fiche3_ex4():
-    # Auto-test ap.html Q5 (Fiche 3 ex.4): Canal+
-    # P(1 poste)=0.8, P(2 postes)=0.2; P(C|1)=0.4, P(C|2)=0.9
     priors = [0.8, 0.2]
     conds = [0.4, 0.9]
     assert_close(mod.total_probability(priors, conds), 0.50, msg="P(Canal+)")
     assert_close(mod.bayes_theorem(priors, conds, 0), 0.64, msg="P(1 poste | Canal+)")
     assert_close(mod.bayes_theorem(priors, conds, 1), 0.36, msg="P(2 postes | Canal+)")
 
-def t_bayes_validation():
+def t_validation_and_independence():
+    assert_eq(mod.are_independent(0.5, 0.4, 0.2), True, "0.5*0.4 == 0.2")
+    assert_raises(ValueError, mod.are_independent, 1.2, 0.5, 0.6)
+    assert_raises(ValueError, mod.prob_union, 0.3, 0.5, 0.4)
+    assert_raises(ValueError, mod.prob_sym_diff, -0.1, 0.5, 0.0)
+    assert_raises(ValueError, mod.prob_conditional, 0.1, 0.0)
+    assert_raises(ValueError, mod.prob_conditional, 0.5, 0.3)
     assert_raises(ValueError, mod.total_probability, [0.5, 0.3], [0.2, 0.4])
     assert_raises(ValueError, mod.bayes_theorem, [0.5, 0.5], [0.0, 0.0], 0)
     assert_raises(ValueError, mod.bayes_theorem, [0.5, 0.5], [0.2, 0.4], 2)
 
-def t_independence():
-    assert_eq(mod.are_independent(0.5, 0.4, 0.2), True, "0.5*0.4 == 0.2")
-    assert_eq(mod.are_independent(0.5, 0.4, 0.25), False, "0.5*0.4 != 0.25")
-    assert_raises(ValueError, mod.are_independent, 1.2, 0.5, 0.6)
-
 run_test("combinatorics", t_combinatorics)
+run_test("antispam_td1_supp", t_antispam_td1_supp)
 run_test("bayes_fiche3_ex4", t_bayes_fiche3_ex4)
-run_test("bayes_validation", t_bayes_validation)
-run_test("event_independence", t_independence)
+run_test("validation_and_independence", t_validation_and_independence)
 """,
     "ex01": r"""
 def t_valid_pmf():
-    die = {i: 1/6 for i in range(1, 7)}
+    die = {i: 1 / 6 for i in range(1, 7)}
     assert_eq(mod.is_valid_pmf(die), True, "Dé équilibré valide")
     assert_eq(mod.is_valid_pmf({}), False, "PMF vide invalide")
     assert_eq(mod.is_valid_pmf({0: -0.1, 1: 1.1}), False, "Proba négative invalide")
     assert_eq(mod.is_valid_pmf({0: 0.4, 1: 0.4}), False, "Somme != 1 invalide")
 
-def t_die_stats():
-    die = {i: 1/6 for i in range(1, 7)}
+def t_die_stats_and_interval():
+    die = {i: 1 / 6 for i in range(1, 7)}
     assert_close(mod.cdf(die, 0.5), 0.0, msg="F(0.5)")
     assert_close(mod.cdf(die, 3.5), 0.5, msg="F(3.5)")
     assert_close(mod.cdf(die, 6.0), 1.0, msg="F(6.0)")
+    assert_close(mod.interval_prob(die, 1, 3), 2 / 6, msg="P(1 < X <= 3) = 2/6")
+    assert_close(mod.interval_prob(die, 4, 2), 0.0, msg="a >= b => 0.0")
     assert_close(mod.expectation(die), 3.5, msg="E[dé] = 3.5")
     assert_close(mod.moment(die, 0), 1.0, msg="E[X^0] = 1")
-    assert_close(mod.moment(die, 2), 91/6, msg="E[X^2] = 91/6")
-    assert_close(mod.variance(die), 35/12, msg="Var(dé) = 35/12")
-    assert_close(mod.std_dev(die), math.sqrt(35/12), msg="sigma(dé)")
+    assert_close(mod.moment(die, 2), 91 / 6, msg="E[X^2] = 91/6")
+    assert_close(mod.variance(die), 35 / 12, msg="Var(dé) = 35/12")
+    assert_close(mod.std_dev(die), math.sqrt(35 / 12), msg="sigma(dé)")
 
-def t_transfer_and_constant():
-    pmf = {-1: 0.25, 0: 0.5, 2: 0.25}
-    # E[X^2 + 1] = 2*0.25 + 1*0.5 + 5*0.25 = 2.25
-    assert_close(mod.transfer_expectation(pmf, lambda x: x * x + 1), 2.25, msg="Théorème de transfert")
-    const = {7: 1.0}
-    assert_close(mod.variance(const), 0.0, msg="Var constante = 0")
+def t_transfer_and_transform_boosters():
+    # api_td3_supp_2.pdf Q7 & Q8: X in {0,1,2,3}, G = 6X - 4
+    pmf_x = {0: 0.25, 1: 0.25, 2: 0.35, 3: 0.15}
+    assert_close(mod.interval_prob(pmf_x, 1, 3), 0.50, msg="P(1 < X <= 3) = 0.50")
+    assert_close(mod.expectation(pmf_x), 1.40, msg="E[X] = 1.40")
+    assert_close(mod.variance(pmf_x), 1.04, msg="Var(X) = 1.04")
+    pmf_g = mod.transform_pmf(pmf_x, lambda x: 6 * x - 4)
+    assert_dict_close(pmf_g, {-4: 0.25, 2: 0.25, 8: 0.35, 14: 0.15}, msg="Loi de G = 6X - 4")
+    # Transformation non injective: Y = X^2 sur {-1, 0, 1}
+    sym = {-1: 0.3, 0: 0.4, 1: 0.3}
+    assert_dict_close(mod.transform_pmf(sym, lambda x: x * x), {0: 0.4, 1: 0.6}, msg="Loi X^2")
+    assert_close(mod.transfer_expectation(sym, lambda x: x * x + 1), 1.6, msg="Transfert")
     assert_raises(ValueError, mod.expectation, {0: 0.5})
-    assert_raises(ValueError, mod.moment, pmf, -1)
+    assert_raises(ValueError, mod.moment, pmf_x, -1)
 
 run_test("valid_pmf", t_valid_pmf)
-run_test("die_stats", t_die_stats)
-run_test("transfer_and_constant", t_transfer_and_constant)
+run_test("die_stats_and_interval", t_die_stats_and_interval)
+run_test("transfer_and_transform_boosters", t_transfer_and_transform_boosters)
 """,
     "ex02": r"""
+def t_uniform():
+    assert_close(mod.uniform_pmf(3, 6), 1 / 6, msg="Unif(6) k=3")
+    assert_close(mod.uniform_pmf(0, 6), 0.0, msg="Unif(6) k=0")
+    assert_close(mod.uniform_pmf(7, 6), 0.0, msg="Unif(6) k=7")
+    assert_close(mod.uniform_cdf(0, 6), 0.0, msg="F(0)=0")
+    assert_close(mod.uniform_cdf(3, 6), 0.5, msg="F(3)=0.5")
+    assert_close(mod.uniform_cdf(9, 6), 1.0, msg="F(9)=1")
+    e, v = mod.uniform_stats(6)
+    assert_close(e, 3.5, msg="E[Unif(6)] = 3.5")
+    assert_close(v, 35 / 12, msg="Var[Unif(6)] = 35/12")
+
 def t_bernoulli_and_binomial():
     assert_close(mod.bernoulli_pmf(1, 0.3), 0.3)
     assert_close(mod.bernoulli_pmf(0, 0.3), 0.7)
@@ -350,7 +381,6 @@ def t_bernoulli_and_binomial():
     assert_close(e, 0.3)
     assert_close(v, 0.21)
 
-    # Ch2 Exemple 2.13: Bin(100, 0.01)
     e_b, v_b = mod.binomial_stats(100, 0.01)
     assert_close(e_b, 1.0)
     assert_close(v_b, 0.99)
@@ -359,7 +389,6 @@ def t_bernoulli_and_binomial():
     assert_close(mod.binomial_cdf(-1, 5, 0.4), 0.0)
 
 def t_geometric_upec():
-    # Ch2 Définition 2.9: support N* = {1, 2, ...}
     assert_close(mod.geometric_pmf(0, 0.25), 0.0, msg="Geom(p) sur N*: P(X=0)=0")
     assert_close(mod.geometric_pmf(1, 0.25), 0.25, msg="P(X=1)=p")
     assert_close(mod.geometric_pmf(3, 0.25), 0.25 * (0.75**2), msg="P(X=3)")
@@ -368,19 +397,7 @@ def t_geometric_upec():
     assert_close(e, 4.0, msg="E[Geom(0.25)] = 4")
     assert_close(v, 12.0, msg="Var[Geom(0.25)] = 12")
 
-def t_hypergeometric():
-    # Fiche 3 ex.6: 7 jetons (3 de type 0, 4 de type 1), 2 tirages sans remise
-    # P(X=0)=1/7, P(X=1)=4/7, P(X=2)=2/7
-    assert_close(mod.hypergeometric_pmf(0, 7, 4, 2), 1/7)
-    assert_close(mod.hypergeometric_pmf(1, 7, 4, 2), 4/7)
-    assert_close(mod.hypergeometric_pmf(2, 7, 4, 2), 2/7)
-    assert_close(mod.hypergeometric_pmf(3, 7, 4, 2), 0.0)
-    e, v = mod.hypergeometric_stats(7, 4, 2)
-    assert_close(e, 8/7)
-    assert_close(v, 2 * (4/7) * (3/7) * (5/6))
-
-def t_poisson():
-    # Ch2 Exemple 2.15: Poi(20), k=5
+def t_poisson_and_approx():
     expected = math.exp(-20) * (20**5) / math.factorial(5)
     assert_close(mod.poisson_pmf(5, 20.0), expected, msg="Poi(20) k=5")
     assert_close(mod.poisson_pmf(-1, 2.0), 0.0)
@@ -389,22 +406,29 @@ def t_poisson():
     assert_close(e, 3.5)
     assert_close(v, 3.5)
 
+    # Ch2 §2.6.5.a: Bin(100, 0.01) ~ Poi(1)
+    err = mod.binomial_poisson_approx_error(100, 0.01, 1)
+    expected_err = abs(100 * 0.01 * (0.99**99) - math.exp(-1))
+    assert_close(err, expected_err, msg="Erreur approx Bin(100,0.01) vs Poi(1)")
+    assert_true(err < 0.005, "Approximation précise pour n grand, p petit")
+
 def t_invalid_params():
+    assert_raises(ValueError, mod.uniform_pmf, 1, 0)
+    assert_raises(ValueError, mod.uniform_stats, -3)
     assert_raises(ValueError, mod.bernoulli_pmf, 1, 1.5)
     assert_raises(ValueError, mod.binomial_pmf, 1, -2, 0.5)
     assert_raises(ValueError, mod.geometric_pmf, 1, 0.0)
     assert_raises(ValueError, mod.poisson_pmf, 1, 0.0)
-    assert_raises(ValueError, mod.hypergeometric_pmf, 1, 5, 6, 2)
+    assert_raises(ValueError, mod.binomial_poisson_approx_error, 10, 0.0, 1)
 
+run_test("uniform", t_uniform)
 run_test("bernoulli_and_binomial", t_bernoulli_and_binomial)
 run_test("geometric_upec_convention", t_geometric_upec)
-run_test("hypergeometric", t_hypergeometric)
-run_test("poisson", t_poisson)
+run_test("poisson_and_approx", t_poisson_and_approx)
 run_test("invalid_parameters", t_invalid_params)
 """,
     "ex03": r"""
 def t_ex10_td3_supp():
-    # Exemple résolu ap.html: exercice 10 (avertissements X in {0,1,2}, tests Y in {0,1})
     joint = {
         (0, 0): 0.30, (0, 1): 0.10,
         (1, 0): 0.15, (1, 1): 0.15,
@@ -424,29 +448,43 @@ def t_ex10_td3_supp():
         msg="Loi de S=X+Y ex10",
     )
 
-def t_independent_pair():
-    # Produit de Bernoulli(0.4) et Bernoulli(0.25)
+def t_independent_pair_and_convolution():
     joint = {
         (0, 0): 0.6 * 0.75, (0, 1): 0.6 * 0.25,
         (1, 0): 0.4 * 0.75, (1, 1): 0.4 * 0.25,
     }
     assert_eq(mod.are_va_independent(joint), True, "Couple indépendant")
 
+    # Convolution de deux Bernoulli indépendantes Ber(0.4) et Ber(0.25)
+    conv = mod.independent_convolution({0: 0.6, 1: 0.4}, {0: 0.75, 1: 0.25})
+    assert_dict_close(conv, {0: 0.45, 1: 0.45, 2: 0.10}, msg="Convolution Ber(0.4) + Ber(0.25)")
+    assert_raises(ValueError, mod.independent_convolution, {0: 0.5}, {0: 1.0})
+
 def t_missing_zero_cell_trap():
-    # Fiche 3 ex.1: cases (1, 0) et (-1, 0) absentes (proba 0) => NON indépendantes !
     joint = {
-        (-1, -1): 1/5, (-1, 1): 1/5,
-        (1, -1): 1/5, (1, 1): 1/5,
-        (0, -1): 1/15, (0, 0): 1/15, (0, 1): 1/15,
+        (-1, -1): 1 / 5, (-1, 1): 1 / 5,
+        (1, -1): 1 / 5, (1, 1): 1 / 5,
+        (0, -1): 1 / 15, (0, 0): 1 / 15, (0, 1): 1 / 15,
     }
-    assert_eq(mod.are_va_independent(joint), False, "Fiche 3 ex.1: cases nulles => dépendantes")
+    assert_eq(mod.are_va_independent(joint), False, "Cases nulles => dépendantes")
     assert_raises(ValueError, mod.conditional_x_given_y, joint, 99)
 
 run_test("ex10_td3_supp", t_ex10_td3_supp)
-run_test("independent_pair", t_independent_pair)
+run_test("independent_pair_and_convolution", t_independent_pair_and_convolution)
 run_test("missing_zero_cell_trap", t_missing_zero_cell_trap)
 """,
     "ex04": r"""
+def t_boosters_td3_supp_2():
+    # api_td3_supp_2.pdf (p=0.10, q=0.05): Cov(X, Y) = 0.07
+    joint = {
+        (0, 0): 0.10, (0, 1): 0.15,
+        (1, 0): 0.10, (1, 1): 0.15,
+        (2, 0): 0.05, (2, 1): 0.30,
+        (3, 0): 0.05, (3, 1): 0.10,
+    }
+    assert_close(mod.expectation_product(joint), 1.05, msg="E[XY] boosters = 1.05")
+    assert_close(mod.covariance(joint), 0.07, msg="Cov(X, Y) boosters = 0.07")
+
 def t_ex10_covariance_and_linear():
     joint = {
         (0, 0): 0.30, (0, 1): 0.10,
@@ -459,81 +497,79 @@ def t_ex10_covariance_and_linear():
     assert_close(mod.correlation(joint), expected_rho, msg="rho(X,Y) ex10")
     assert_close(mod.linear_combination_expectation(joint, 1, 1, 0), 1.4, msg="E[X+Y] ex10")
     assert_close(mod.linear_combination_variance(joint, 1, 1, 0), 1.34, msg="Var(X+Y) ex10")
-    # Piège Var(X - Y + 5) = Var(X) + Var(Y) - 2*Cov(X, Y) = 0.69 + 0.25 - 0.40 = 0.54
     assert_close(mod.linear_combination_variance(joint, 1, -1, 5), 0.54, msg="Var(X - Y + 5)")
 
-def t_fiche3_ex9_die_parity():
-    # Auto-test ap.html Q4: X = dé, Y = 1 si pair else 0 => Var(X+Y) = 11/3
-    joint = {(x, 1 if x % 2 == 0 else 0): 1/6 for x in range(1, 7)}
-    assert_close(mod.covariance(joint), 0.25, msg="Cov dé/parité = 1/4")
-    assert_close(mod.linear_combination_variance(joint, 1, 1, 0), 11/3, msg="Var(X+Y) = 11/3")
-
 def t_fiche3_ex1_zero_cov():
-    # Cov = 0 sans indépendance
     joint = {
-        (-1, -1): 1/5, (-1, 1): 1/5,
-        (1, -1): 1/5, (1, 1): 1/5,
-        (0, -1): 1/15, (0, 0): 1/15, (0, 1): 1/15,
+        (-1, -1): 1 / 5, (-1, 1): 1 / 5,
+        (1, -1): 1 / 5, (1, 1): 1 / 5,
+        (0, -1): 1 / 15, (0, 0): 1 / 15, (0, 1): 1 / 15,
     }
     assert_close(mod.covariance(joint), 0.0, msg="Cov = 0 (Fiche 3 ex.1)")
     assert_close(mod.correlation(joint), 0.0, msg="rho = 0")
 
-def t_chebyshev_and_errors():
-    assert_close(mod.chebyshev_bound(4.0, 4.0), 0.25, msg="4 / 16 = 0.25")
-    assert_close(mod.chebyshev_bound(10.0, 2.0), 1.0, msg="Borne plafonnée à 1.0")
+def t_markov_chebyshev_and_errors():
+    assert_close(mod.markov_bound(2.0, 5.0), 0.4, msg="Markov 2/5 = 0.4")
+    assert_close(mod.markov_bound(5.0, 2.0), 1.0, msg="Markov plafonné à 1.0")
+    assert_raises(ValueError, mod.markov_bound, -1.0, 2.0)
+    assert_raises(ValueError, mod.markov_bound, 1.0, 0.0)
+
+    assert_close(mod.chebyshev_bound(4.0, 4.0), 0.25, msg="Tchebychev 4/16 = 0.25")
+    assert_close(mod.chebyshev_bound(10.0, 2.0), 1.0, msg="Tchebychev plafonné à 1.0")
     assert_raises(ValueError, mod.chebyshev_bound, -1.0, 1.0)
     assert_raises(ValueError, mod.chebyshev_bound, 1.0, 0.0)
-    # Constante => sigma = 0 => correlation lève ValueError
+
     const_joint = {(1, 0): 0.5, (1, 1): 0.5}
     assert_raises(ValueError, mod.correlation, const_joint)
 
+run_test("boosters_td3_supp_2", t_boosters_td3_supp_2)
 run_test("ex10_covariance_and_linear", t_ex10_covariance_and_linear)
-run_test("fiche3_ex9_die_parity", t_fiche3_ex9_die_parity)
 run_test("fiche3_ex1_zero_cov", t_fiche3_ex1_zero_cov)
-run_test("chebyshev_and_errors", t_chebyshev_and_errors)
+run_test("markov_chebyshev_and_errors", t_markov_chebyshev_and_errors)
 """,
     "ex05": r"""
-def t_reproducibility_and_domain():
-    b1 = mod.sample_bernoulli(0.3, 200, seed=123)
-    b2 = mod.sample_bernoulli(0.3, 200, seed=123)
-    assert_eq(b1, b2, "Bernoulli reproductible")
-    assert_eq(len(b1), 200)
-    assert_true(set(b1).issubset({0, 1}), "Valeurs Bernoulli dans {0, 1}")
+def t_numerical_series():
+    assert_close(mod.geometric_series_sum(0.5), 2.0, msg="sum (0.5)^k = 2")
+    assert_close(mod.geometric_series_sum(-0.5), 2 / 3, msg="sum (-0.5)^k = 2/3")
+    assert_raises(ValueError, mod.geometric_series_sum, 1.0)
+    assert_raises(ValueError, mod.geometric_series_sum, -1.5)
 
-    bn = mod.sample_binomial(10, 0.4, 2000, seed=42)
-    assert_eq(len(bn), 2000)
-    assert_true(all(0 <= x <= 10 for x in bn), "Valeurs Bin(10, 0.4) dans [0, 10]")
-    mean_bn, _ = mod.empirical_stats(bn)
-    assert_close(mean_bn, 4.0, tol=0.2, msg="Moyenne empirique Bin(10, 0.4) ~ 4")
+    assert_eq(mod.riemann_converges(2.0), True, "alpha=2 converge")
+    assert_eq(mod.riemann_converges(1.0), False, "alpha=1 diverge (harmonique)")
+    assert_eq(mod.riemann_converges(0.5), False, "alpha=0.5 diverge")
 
-    g = mod.sample_geometric(0.25, 4000, seed=7)
-    assert_true(all(x >= 1 for x in g), "Geom sur N* >= 1")
-    mean_g, _ = mod.empirical_stats(g)
-    assert_close(mean_g, 4.0, tol=0.25, msg="Moyenne empirique Geom(0.25) ~ 4")
+    assert_close(mod.partial_sum_riemann(2.0, 3), 1 + 1 / 4 + 1 / 9, msg="H_3^(2)")
+    assert_raises(ValueError, mod.partial_sum_riemann, 2.0, 0)
 
-def t_discrete_and_lln():
-    pmf = {0: 0.1, 1: 0.2, 2: 0.3, 3: 0.4}
-    # E[X] = 0 + 0.2 + 0.6 + 1.2 = 2.0
-    s1 = mod.sample_discrete(pmf, 500, seed=99)
-    s2 = mod.sample_discrete(pmf, 500, seed=99)
-    assert_eq(s1, s2, "sample_discrete reproductible")
-    assert_true(set(s1).issubset(set(pmf.keys())), "Support respecté")
+    assert_close(mod.exp_series_approx(1.0, 10), math.e, tol=1e-6, msg="exp(1) ordre 10")
+    assert_close(mod.exp_series_approx(2.0, 0), 1.0, msg="exp(x) ordre 0 = 1")
+    assert_raises(ValueError, mod.exp_series_approx, 1.0, -1)
 
-    ok, emp, theo = mod.verify_lln(pmf, 10000, tol=0.05, seed=42)
-    assert_close(theo, 2.0, msg="Espérance théorique = 2.0")
-    assert_eq(ok, True, f"LGN vérifiée (emp={emp}, theo={theo})")
+def t_complete_joint_table():
+    partial = {(0, 0): 0.30, (0, 1): 0.10, (1, 0): 0.15, (1, 1): 0.20}
+    completed = mod.complete_joint_table(partial, (2, 1))
+    assert_dict_close(
+        completed,
+        {(0, 0): 0.30, (0, 1): 0.10, (1, 0): 0.15, (1, 1): 0.20, (2, 1): 0.25},
+        msg="Tableau complété",
+    )
+    assert_raises(ValueError, mod.complete_joint_table, partial, (0, 0))
+    assert_raises(ValueError, mod.complete_joint_table, {(0, 0): 0.6, (0, 1): 0.6}, (1, 0))
+    assert_raises(ValueError, mod.complete_joint_table, {(0, 0): -0.1, (0, 1): 0.5}, (1, 0))
 
-def t_empirical_stats_and_errors():
-    m, v = mod.empirical_stats([1.0, 2.0, 3.0, 4.0])
-    assert_close(m, 2.5)
-    assert_close(v, 1.25)
-    assert_raises(ValueError, mod.empirical_stats, [])
-    assert_raises(ValueError, mod.sample_bernoulli, 1.5, 10)
-    assert_raises(ValueError, mod.sample_geometric, 0.0, 10)
+def t_affine_gain_boosters():
+    # api_td3_supp_2.pdf Q8: G = 6X - 4
+    pmf_x = {0: 0.25, 1: 0.25, 2: 0.35, 3: 0.15}
+    res = mod.affine_gain_analysis(pmf_x, 6.0, -4.0)
+    assert_dict_close(res["pmf"], {-4.0: 0.25, 2.0: 0.25, 8.0: 0.35, 14.0: 0.15}, msg="PMF G")
+    assert_close(res["expectation"], 4.40, msg="E[G] = 4.40")
+    assert_close(res["variance"], 37.44, msg="Var(G) = 37.44")
+    assert_close(res["risk_negative"], 0.25, msg="P(G < 0) = 0.25")
+    assert_raises(ValueError, mod.affine_gain_analysis, {0: 0.5}, 2.0, 1.0)
 
-run_test("reproducibility_and_domain", t_reproducibility_and_domain)
-run_test("discrete_and_lln", t_discrete_and_lln)
-run_test("empirical_stats_and_errors", t_empirical_stats_and_errors)
+run_test("numerical_series", t_numerical_series)
+run_test("complete_joint_table", t_complete_joint_table)
+run_test("affine_gain_boosters", t_affine_gain_boosters)
 """,
 }
 
@@ -679,9 +715,10 @@ def get_module_spec() -> ModuleSpec:
         xp=1200,
         prerequisites=[],
         description=(
-            "Dénombrement et formule de Bayes, variables aléatoires discrètes, "
-            "lois usuelles (Bernoulli, Binomiale, Géométrique, Hypergéométrique, "
-            "Poisson), couples de VA, covariance/corrélation/Tchebychev et bonus Monte Carlo."
+            "Dénombrement, algèbre d'événements et Bayes, variables aléatoires "
+            "discrètes et transfert, les 5 lois usuelles UPEC (Uniforme, Bernoulli, "
+            "Binomiale, Géométrique, Poisson), couples de VA, covariance/corrélation/"
+            "Markov/Bienaymé-Tchebychev et bonus séries numériques & études de cas."
         ),
         exercises=EXERCISES,
         grade_exercise=grade_exercise,

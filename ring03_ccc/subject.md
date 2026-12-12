@@ -10,7 +10,7 @@
 |---|---|
 | **Module** | `ring03_ccc` |
 | **Anneau** | Ring 03 |
-| **Cours associe** | L2 Informatique UPEC — CCC (`fac_cmtm/Compression_correction_cryptographie`, TD4-TD8, `poly2`, `poly_crc_ghash_qr`) |
+| **Cours associe** | L2 Informatique UPEC — CCC (`fac_cmtm/eprel-cours/Code correcteur Compression Cryptographie`, TD1-TD9, `poly2`, `corps_fini`, `poly_crc_ghash_qr`) |
 | **Langage** | Python 3 (bibliotheque standard uniquement) |
 | **Bareme** | 100 pts obligatoires (`ex00`..`ex04` = 20 pts chacun) + 25 pts bonus (`ex05`) |
 | **XP** | 1400 XP |
@@ -27,48 +27,65 @@
 
 ---
 
-## Exercice 00 — Theorie de l'information & Codage de Huffman (20 pts)
+## Exercice 00 — Compression : Huffman, Huffman Canonique & LZ77 (20 pts)
 
 | | |
 |---|---|
 | **Dossier de rendu** | `ex00/` |
 | **Fichier a rendre** | `ex00/huffman.py` |
-| **Reference cours** | `poly2.pdf` (Compression, Huffman) |
+| **Reference cours** | `poly2.pdf` (§1, §2.6 Huffman & Huffman canonique) & `td9.pdf` (LZ77) |
 
 ### Objectif
 
-Implementer les grandeurs fondamentales de la theorie de l'information et un codeur/decodeur de Huffman sans perte.
+Implementer le taux de compression, un codeur/decodeur de Huffman sans perte, le codage de **Huffman canonique** (`poly2.pdf` §2.6) et la compression par fenetre glissante **LZ77** (`td9.pdf`).
 
 ### Signatures attendues
 
 ```python
-def shannon_entropy(freqs: dict[str, int]) -> float: ...
+def compression_ratio(original_bits: int, compressed_bits: int) -> float: ...
 def is_prefix_code(codes: dict[str, str]) -> bool: ...
-def kraft_sum(code_lengths: list[int]) -> float: ...
 def average_code_length(freqs: dict[str, int], codes: dict[str, str]) -> float: ...
 def build_huffman_codes(text: str) -> dict[str, str]: ...
 def huffman_encode(text: str, codes: dict[str, str]) -> str: ...
 def huffman_decode(bitstring: str, codes: dict[str, str]) -> str: ...
+def canonical_huffman_codes(code_lengths: dict[str, int]) -> dict[str, str]: ...
+def lz77_encode(text: str, window_size: int | None = None) -> list[tuple[int, int, str | None]]: ...
+def lz77_decode(tokens: list[tuple[int, int, str | None]]) -> str: ...
 ```
 
 ### Specifications & conventions
 
-1. **Entropie de Shannon** :
-   $$H(S) = -\sum_{s \in S} p(s)\,\log_2 p(s), \qquad p(s) = \frac{\text{freqs}[s]}{\sum_x \text{freqs}[x]}$$
-   Ignorez les symboles de frequence $\le 0$. Si le dictionnaire est vide ou de somme nulle, retournez `0.0`.
+1. **Taux de compression** (`compression_ratio`, `poly2.pdf` §1) :
+   $$\tau = \frac{\text{compressed\_bits}}{\text{original\_bits}}$$
+   Lever `ValueError` si `original_bits <= 0` ou `compressed_bits < 0`.
 2. **Code prefixe** (`is_prefix_code`) : retourne `True` si et seulement si :
    - chaque mot de code est non vide et compose uniquement de `'0'` et `'1'` ;
    - deux symboles distincts n'ont pas le meme mot de code ;
    - aucun mot de code n'est prefixe d'un autre mot de code.
    Un dictionnaire vide `{}` est considere valide (`True`).
-3. **Somme de Kraft-McMillan** : $\sum_{l \in L} 2^{-l}$ (pour tout code prefixe binaire, cette somme est $\le 1$).
-4. **Longueur moyenne** : $\bar{L} = \sum_s p(s)\,|\text{codes}[s]|$ (`0.0` si somme des frequences nulle).
-5. **Construction de Huffman** (`build_huffman_codes`) :
+3. **Longueur moyenne** : $\bar{L} = \sum_s p(s)\,|\text{codes}[s]|$ (`0.0` si somme des frequences positives nulle).
+4. **Construction de Huffman** (`build_huffman_codes`) :
    - Si `text == ""` : retourner `{}`.
    - Si `text` ne contient qu'un seul symbole distinct `c` : retourner `{c: "0"}`.
    - Sinon : construire un code binaire prefixe de longueur totale minimale (tout bris d'egalite valide est accepte : la Moulinette verifie la propriete prefixe, l'optimalite de la longueur moyenne/totale et la bijectivite encode/decode).
-6. **Exemple du cours** : pour `"ABRACADABRA"` (`A:5, B:2, R:2, C:1, D:1`), le message encode par Huffman fait exactement **23 bits** (contre 33 bits en code fixe sur 3 bits).
-7. **Decodage** (`huffman_decode`) : doit lever `ValueError` si `bitstring` contient un caractere invalide ou ne se decode pas entierement (bits restants a la fin).
+   - **Exemple du cours** : pour `"ABRACADABRA"` (`A:5, B:2, R:2, C:1, D:1`), le message encode par Huffman fait exactement **23 bits** (contre 33 bits en code fixe sur 3 bits).
+5. **Decodage Huffman** (`huffman_decode`) : doit lever `ValueError` si `bitstring` contient un caractere invalide ou ne se decode pas entierement (bits restants a la fin).
+6. **Huffman canonique** (`canonical_huffman_codes`, `poly2.pdf` §2.6) :
+   - Si `code_lengths` est vide : retourner `{}`.
+   - Lever `ValueError` si une longueur est $\le 0$ ou si les longueurs ne permettent pas de construire un code canonique valide (depassement de $2^{\ell}$).
+   - Trier les symboles par `(longueur, symbole)`.
+   - Assigner l'entier `0` au premier symbole ; pour chaque symbole suivant de longueur $\ell$ apres $\ell_{\text{prec}}$, calculer `code = (code + 1) << (l - l_prev)`.
+   - Formater chaque entier en binaire sur exactement `l` bits (padding par des `'0'` a gauche).
+   - *Exemple (`poly2.pdf` §2.6)* : `{"A": 1, "B": 2, "C": 3, "D": 3}` $\rightarrow$ `{"A": "0", "B": "10", "C": "110", "D": "111"}`.
+7. **Compression LZ77** (`lz77_encode` & `lz77_decode`, `td9.pdf`) :
+   - Representation des triplets : `(distance, length, next_char)`.
+   - **Convention gloutonne explicite (sans chevauchement)** : a la position courante `i`, on cherche dans la fenetre d'historique `text[start:i]` (avec `start = 0` si `window_size is None`, sinon `max(0, i - window_size)`) le **plus long prefixe** du texte restant `text[i:]` contenu **entierement dans l'historique** (`pos + length <= i`).
+   - En cas d'egalite de longueur maximale, on choisit la **plus petite distance** (`distance = i - pos`, soit l'occurrence la plus recente).
+   - Si aucune correspondance n'existe : emettre `(0, 0, text[i])` et avancer de 1.
+   - Sinon : si `i + length < len(text)`, emettre `(distance, length, text[i + length])` et avancer de `length + 1` ; si la correspondance atteint la fin du texte (`i + length == len(text)`), emettre `(distance, length, None)` et terminer.
+   - Lever `ValueError` si `window_size is not None and window_size <= 0`.
+   - *Exemple du TD9* (`window_size=4`) : `"BCCBCCACCBC"` $\rightarrow$ `[(0, 0, 'B'), (0, 0, 'C'), (1, 1, 'B'), (3, 2, 'A'), (3, 2, 'B'), (2, 1, None)]`.
+   - `lz77_decode(tokens)` reconstruit le texte d'origine et leve `ValueError` sur tout triplet invalide (distance ou longueur negative, distance superieure a la taille de l'historique, `(0, 0, None)`, etc.).
 
 ---
 
@@ -170,17 +187,17 @@ def crc_verify(frame: int, generator: int) -> bool: ...
 
 ---
 
-## Exercice 03 — Arithmetique Modulaire (20 pts)
+## Exercice 03 — Arithmetique Modulaire CCC (20 pts)
 
 | | |
 |---|---|
 | **Dossier de rendu** | `ex03/` |
 | **Fichier a rendre** | `ex03/arith_mod.py` |
-| **Reference cours** | `td4.pdf`, `td8.pdf`, `CCC2` |
+| **Reference cours** | `td3.pdf`, `td4.pdf`, `corps_fini.pdf` (§2.2), `td8.pdf` |
 
 ### Objectif
 
-Implementer les briques d'arithmetique modulaire utilisees en cryptographie asymetrique.
+Implementer les briques d'arithmetique modulaire enseignees en CCC (TD3, TD4, TD8 et corps finis).
 
 ### Signatures attendues
 
@@ -188,8 +205,11 @@ Implementer les briques d'arithmetique modulaire utilisees en cryptographie asym
 def egcd(a: int, b: int) -> tuple[int, int, int]: ...
 def mod_inv(a: int, m: int) -> int: ...
 def mod_pow(base: int, exp: int, mod: int) -> int: ...
-def crt(remainders: list[int], moduli: list[int]) -> tuple[int, int]: ...
-def euler_phi(n: int) -> int: ...
+def lcm(a: int, b: int) -> int: ...
+def carmichael_lambda(p: int, q: int) -> int: ...
+def prime_factors(n: int) -> dict[int, int]: ...
+def solve_linear_congruence(a: int, b: int, n: int) -> int: ...
+def mod_inv_fermat(a: int, p: int) -> int: ...
 ```
 
 ### Specifications
@@ -200,8 +220,13 @@ def euler_phi(n: int) -> int: ...
    - **Interdiction absolue** d'appeler `pow(a, b, m)` (verifie par analyse AST).
    - Doit gerer des exposants de 256+ bits en quelques millisecondes.
    - `mod_pow(base, 0, mod)` retourne `1 % mod`. Lever `ValueError` si `exp < 0` ou `mod <= 0`.
-4. `crt(remainders, moduli)` resout le systeme $x \equiv r_i \pmod{m_i}$ pour des modules $m_i > 0$ deux a deux premiers entre eux, et retourne `(x, M)` avec $M = \prod m_i$ et $0 \le x < M$. Lever `ValueError` si les preconditions ne sont pas respectees.
-5. `euler_phi(n)` calcule l'indicatrice d'Euler $\varphi(n)$ pour $n \ge 1$ (lever `ValueError` si $n \le 0$).
+4. `lcm(a, b)` retourne le PPCM $\ge 0$ de `a` et `b` (`0` si `a == 0` ou `b == 0`, `td3.pdf` Ex. 4).
+5. `carmichael_lambda(p, q)` retourne $\lambda(pq) = \text{ppcm}(p - 1, q - 1)$ (`td8.pdf`). Lever `ValueError` si `p < 2` ou `q < 2`.
+6. `prime_factors(n)` retourne la decomposition en facteurs premiers `{facteur: exposant}` pour $n \ge 1$ (`1 -> {}`, lever `ValueError` si $n \le 0$).
+   - *Exemples du TD3 Ex. 2* : `891 -> {3: 4, 11: 1}`, `1111 -> {11: 1, 101: 1}`, `729 -> {3: 6}`.
+7. `solve_linear_congruence(a, b, n)` retourne l'unique solution $x \in [0, n - 1]$ de $a x \equiv b \pmod n$ lorsque $\gcd(a, n) = 1$. Lever `ValueError` si $n \le 1$ ou $\gcd(a, n) \ne 1$.
+   - *Exemples du TD4 Ex. 1* : `4x ≡ 5 (mod 11) -> 4`, `55x ≡ 34 (mod 89) -> 88`.
+8. `mod_inv_fermat(a, p)` calcule $a^{p-2} \bmod p$ via `mod_pow` (`corps_fini.pdf` §2.2, sans `pow` a 3 arguments). Lever `ValueError` si $p < 2$ ou $a \equiv 0 \pmod p$.
 
 ---
 

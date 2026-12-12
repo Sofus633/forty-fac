@@ -1,5 +1,6 @@
 package ex02;
 
+import java.util.List;
 import java.util.Optional;
 
 public final class Evaluateur {
@@ -19,6 +20,10 @@ public final class Evaluateur {
     }
 
     public static Expression simplifier(Expression expr) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
+    public static boolean validerToutes(Expression expr, List<RegleExpression> regles) {
         throw new UnsupportedOperationException("TODO");
     }
 }

@@ -1,4 +1,4 @@
-"""Ring 05 - ex01: Variables Aléatoires Discrètes.
+"""Ring 05 - ex01: Variables Aléatoires Discrètes & Transfert.
 
 Bibliothèque standard Python uniquement (math, fractions, random).
 Imports interdits : numpy, scipy, sympy, pandas.
@@ -16,6 +16,11 @@ def is_valid_pmf(pmf: dict[float, float], tol: float = 1e-6) -> bool:
 
 def cdf(pmf: dict[float, float], x: float) -> float:
     """Calcule la fonction de répartition F_X(x) = P(X <= x)."""
+    raise NotImplementedError("TODO")
+
+
+def interval_prob(pmf: dict[float, float], a: float, b: float) -> float:
+    """Calcule P(a < X <= b) = F_X(b) - F_X(a) (retourne 0.0 si a >= b)."""
     raise NotImplementedError("TODO")
 
 
@@ -43,4 +48,11 @@ def transfer_expectation(
     pmf: dict[float, float], g: Callable[[float], float]
 ) -> float:
     """Calcule E[g(X)] = sum_x g(x) * P(X = x) (théorème de transfert)."""
+    raise NotImplementedError("TODO")
+
+
+def transform_pmf(
+    pmf: dict[float, float], g: Callable[[float], float]
+) -> dict[float, float]:
+    """Calcule la loi exacte (PMF) de la variable transformée Y = g(X)."""
     raise NotImplementedError("TODO")

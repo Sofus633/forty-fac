@@ -37,5 +37,12 @@ def are_va_independent(
 def sum_distribution(
     joint: dict[tuple[float, float], float]
 ) -> dict[float, float]:
-    """Retourne la loi de S = X + Y par convolution."""
+    """Retourne la loi de S = X + Y à partir de la loi conjointe."""
+    raise NotImplementedError("TODO")
+
+
+def independent_convolution(
+    pmf_x: dict[float, float], pmf_y: dict[float, float]
+) -> dict[float, float]:
+    """Retourne la loi exacte de X + Y pour deux VA indépendantes X et Y (convolution)."""
     raise NotImplementedError("TODO")
